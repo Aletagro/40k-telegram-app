@@ -5,6 +5,7 @@ import ModalDialog from '@mui/joy/ModalDialog'
 import DialogTitle from '@mui/joy/DialogTitle'
 import DialogContent from '@mui/joy/DialogContent'
 
+import {useTab} from '../navigation/TabContext'
 import Styles from './styles/Modal.module.css'
 
 // Тёмное окно с золотой рамкой
@@ -17,6 +18,7 @@ const dialogSx = {
 }
 
 const CustomModal = ({title, text, visible, onClose, children}) => {
+    const {active} = useTab()
     const [_visible, setVisible] = useState(visible)
 
     useEffect(() => {
@@ -33,7 +35,7 @@ const CustomModal = ({title, text, visible, onClose, children}) => {
     }
 
     return <>
-        <Modal open={visible} onClose={handleClose}>
+        <Modal open={Boolean(visible && active)} onClose={handleClose} sx={{zIndex: 10000}}>
         <ModalDialog layout='center' sx={dialogSx}>
             <ModalClose sx={{color: 'var(--gold-light)'}} />
             <DialogTitle sx={{color: 'var(--gold-light)', fontFamily: 'Minion Pro Bold'}}>{title}</DialogTitle>

@@ -2,7 +2,7 @@ import {t} from '../utilities/i18n'
 import React, {useState, useReducer} from 'react'
 import useDebounce from '../utilities/useDebounce'
 import {sortByName, getUnitPounts, getStratagemPhases} from '../utilities/utils'
-import {search} from '../utilities/appState'
+import {useTab} from '../navigation/TabContext'
 import {ListCard, ListItem} from '../components/ListCard'
 import CollapseSection from '../components/CollapseSection'
 import Ability from '../components/Ability'
@@ -19,6 +19,7 @@ import Styles from './styles/Search.module.css'
 const dataBase = require('../utilities/db')
 
 const Search = () => {
+    const {ui: {search}} = useTab()
     const [value, setValue] = useState(search.value)
     const [, forceUpdate] = useReducer((x) => x + 1, 0)
 

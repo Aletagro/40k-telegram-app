@@ -68,7 +68,7 @@ const ViewRoster = () => {
     }
 
     const handleLocate = (uid) => {
-        const element = document.getElementById(`unit-${uid}`)
+        const element = document.querySelector(`.app-tabs > section:not([hidden]) [id="unit-${uid}"]`)
         if (element) element.scrollIntoView({behavior: 'smooth', block: 'center'})
     }
 

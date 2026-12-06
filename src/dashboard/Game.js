@@ -11,6 +11,7 @@ import PickCardsModal from './PickCardsModal'
 import GameField from './GameField'
 import GameResult from './GameResult'
 import GameRosters from './GameRosters'
+import {useTab} from '../navigation/TabContext'
 import {getGame, saveGame} from './gameStorage'
 import {advanceTurn, undo, canUndo, spendCp, addOtherCp, canGainOtherCp, getTurnInfo, getResult, STATUS_FINISHED} from './gameModel'
 import {getScoreLimits} from './missionData'
@@ -24,6 +25,7 @@ const TAB_FIELD = 'field'
 // Экран партии: баннер со счётом и CP, вкладки очков и поля боя, переход хода и отмена действия
 const Game = () => {
     const navigate = useNavigate()
+    const {active} = useTab()
     const gameId = useLocation().state?.gameId
     const [game, setGame] = useState(() => getGame(gameId))
     const [tab, setTab] = useState(TAB_SCORE)
@@ -33,16 +35,17 @@ const Game = () => {
     const turnIndex = game ? getTurnInfo(game).turnIndex : 0
     const previous = useRef(turnIndex)
     useEffect(() => {
-        if (previous.current === turnIndex) return
+        if (!active || previous.current === turnIndex) return
         const round = (index) => index >= 10 ? 'end' : Math.floor(index / 2)
         const roundChanged = round(previous.current) !== round(turnIndex)
         previous.current = turnIndex
         if (roundChanged) {
             window.scrollTo({top: 0, behavior: 'smooth'})
         } else {
-            setTimeout(() => document.getElementById('active-player-block')?.scrollIntoView({behavior: 'smooth', block: 'start'}), 60)
+            const timeout = setTimeout(() => document.getElementById('active-player-block')?.scrollIntoView({behavior: 'smooth', block: 'start'}), 60)
+            return () => clearTimeout(timeout)
         }
-    }, [turnIndex])
+    }, [turnIndex, active])
 
     if (!game) return <div className={Styles.page}><div className={Styles.body}><p className={Styles.muted}>{t('Battle not found')}</p></div></div>
 

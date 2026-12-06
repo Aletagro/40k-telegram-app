@@ -1,5 +1,15 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b|c" - формы числа (1 / 2-4 / 5+)
 const dictionary = {
+    "Navigation": "Навигация",
+    "Main": "Главная",
+    "Dashboard": "Дашборд",
+    "Profile": "Профиль",
+    "User information": "Информация о пользователе",
+    "Personal details": "Личные данные",
+    "Not specified": "Не указано",
+    "Profile saved": "Профиль сохранён",
+    "Save changes": "Сохранить изменения",
+    "Saving…": "Сохранение…",
     "Rules": "Правила",
     "Combat Patrol Rules": "Правила Combat Patrol",
     "Armies": "Армии",

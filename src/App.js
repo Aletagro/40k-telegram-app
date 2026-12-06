@@ -21,9 +21,8 @@ import KeyDocuments from './screens/KeyDocuments'
 import RuleSections from './screens/RuleSections'
 import Rules from './screens/Rules'
 import Header from './components/Header'
-import ScrollToTop from './components/ScrollToTop'
+import TabShell from './navigation/TabShell'
 import useSwipeBack from './utilities/useSwipeBack'
-import {fetchUser} from './utilities/api'
 import UserLists from './builder/UserLists'
 import ChooseGrandFaction from './builder/ChooseGrandFaction'
 import ChooseFaction from './builder/ChooseFaction'
@@ -41,6 +40,7 @@ import Export from './builder/Export'
 import Calculator from './calculator/Calculator'
 import Developer from './screens/Developer'
 import Registration from './screens/Registration'
+import Profile from './screens/Profile'
 import LinkAccounts from './screens/LinkAccounts'
 import PasteList from './builder/PasteList'
 import CommunityLists from './builder/CommunityLists'
@@ -71,17 +71,16 @@ if (process.env.NODE_ENV === 'development') {
   if (process.env.REACT_APP_DEV_VK_ID) main.vkId = process.env.REACT_APP_DEV_VK_ID
 }
 
-function App() {
+function AppScreens() {
   useSwipeBack()
+  return <div>
+    <Header />
+    <AppRoutes />
+  </div>
+}
 
-
+function App() {
   useEffect(() => {
-    // Пользователь с бэкенда (если уже есть) нужен для сохранения списков
-    if ((main.tgId || main.vkId) && !main.user) {
-      fetchUser().then(data => {
-        if (data?.exists) main.user = data.user
-      })
-    }
     if (!tg) {
       return
     }
@@ -94,11 +93,11 @@ function App() {
     }
   }, [])
 
-  return <div>
-    <ScrollToTop />
-    <Header />
-    <ToastContainer />
-    <Routes>
+  return <TabShell overlay={<ToastContainer />}><AppScreens /></TabShell>
+}
+
+function AppRoutes() {
+  return <Routes>
       <Route index element={<Main />} />
       <Route path={'mainRules'} element={<MainRules />} />
       <Route path={'armies'} element={<Armies />} />
@@ -141,6 +140,7 @@ function App() {
       <Route path={'chooseGrandFaction'} element={<ChooseGrandFaction />} />
       <Route path={'chooseFaction'} element={<ChooseFaction />} />
       <Route path={'export'} element={<Export />} />
+      <Route path='profile' element={<Profile />} />
       <Route path={'registration'} element={<Registration />} />
       <Route path={'linkAccounts'} element={<LinkAccounts />} />
       <Route path={'pasteList'} element={<PasteList />} />
@@ -149,8 +149,7 @@ function App() {
       <Route path={'combatPatrolArmies'} element={<CombatPatrolArmies />} />
       <Route path={'combatPatrolArmy'} element={<CombatPatrolArmy />} />
       <Route path={'developer'} element={<Developer />} />
-    </Routes>
-  </div>
+  </Routes>
 }
 
 export default App;

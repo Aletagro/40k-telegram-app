@@ -8,6 +8,7 @@ import {fetchRostersByUser, deleteRoster} from '../utilities/api'
 import {hydrateRoster} from '../utilities/rosterModel'
 import {encodeRosterCode, copyText} from '../utilities/rosterCode'
 import {notifyHydrateReport} from './hydrateNotice'
+import {useTab} from '../navigation/TabContext'
 import {isSupporter, getSupportUntil, formatSupportDate, openSupportPage} from '../utilities/support'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
@@ -25,10 +26,12 @@ const dataBase = require('../utilities/db')
 // Сохранённые списки пользователя (rosters_db): создать новый, вставить, плашки со списками
 const UserLists = () => {
     const navigate = useNavigate()
+    const {active} = useTab()
     const [lists, setLists] = useState(main.rosters)
     const [toDelete, setToDelete] = useState(null)
 
     useEffect(() => {
+        if (!active) return
         let isActive = true
         fetchRostersByUser().then(data => {
             if (!isActive || !data) return
@@ -36,7 +39,7 @@ const UserLists = () => {
             setLists(main.rosters)
         })
         return () => { isActive = false }
-    }, [])
+    }, [active])
 
     const handleNew = () => navigate('/chooseGrandFaction')
 

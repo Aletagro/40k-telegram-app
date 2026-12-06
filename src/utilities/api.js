@@ -41,6 +41,8 @@ const requestOk = async (path, params) => {
         return false
     }
 }
+export const updateUserField = (column, value) => requestOk('/users/something', {id: main.user.id, column, value})
+
 export const generateLinkCode = (userId) => requestOk('/users/generate_link_code', {id: userId})
 export const linkAccounts = (code) => requestOk('/users/link_accounts', {code, ...getIdentityParams()})
 

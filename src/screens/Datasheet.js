@@ -29,7 +29,6 @@ const ShieldIcon = () => <svg className={Styles.shield} viewBox='0 0 24 24' aria
 </svg>
 
 const Datasheet = () => {
-    window.scrollTo(0, 0)
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     // const navigate = useNavigate()
     const unit = useLocation().state.unit

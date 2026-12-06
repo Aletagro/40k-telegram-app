@@ -89,7 +89,7 @@ const Builder = () => {
         const title = unit.alliedFactionId ? ALLIED_TITLE : replace(getDatasheetType(unit.datasheetId), /,/g, '')
         setCollapsed(state => ({...state, [title]: false}))
         setTimeout(() => {
-            const element = document.getElementById(`unit-${uid}`)
+            const element = document.querySelector(`.app-tabs > section:not([hidden]) [id="unit-${uid}"]`)
             if (!element) return
             element.scrollIntoView({behavior: 'smooth', block: 'center'})
             element.dataset.flash = 'true'

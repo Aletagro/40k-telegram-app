@@ -6,6 +6,7 @@ export const main = {
     vkId: undefined,
     // Пользователь с бэкенда (после fetchUser)
     user: undefined,
+    userReq: false,
     // Сохранённые списки пользователя
     rosters: [],
     showSaveListModal: false

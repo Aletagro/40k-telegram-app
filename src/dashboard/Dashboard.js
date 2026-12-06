@@ -1,9 +1,10 @@
 import {t} from '../utilities/i18n'
-import React, {useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import ImageCard from '../components/ImageCard'
 import Modal from '../components/Modal'
 import Button from '../components/Button'
+import {useTab} from '../navigation/TabContext'
 import {resetGameDraft} from './gameSetup'
 import {loadGames, deleteGame} from './gameStorage'
 import GameCard from './GameCard'
@@ -21,9 +22,16 @@ const COMBAT_PATROL_IMAGE = 'https://d3ocysny7bghv8.cloudfront.net/32b1eeca-ff43
 // Вход в дашборд: выбор режима новой партии и все недоигранные партии
 const Dashboard = () => {
     const navigate = useNavigate()
+    const {active} = useTab()
     const [games, setGames] = useState(() => filter(loadGames(), ['status', STATUS_PLAYING]))
     const [toDelete, setToDelete] = useState(null)
     const finishedCount = filter(loadGames(), ['status', STATUS_FINISHED]).length
+
+    useEffect(() => {
+        if (active) {
+            setGames(filter(loadGames(), ['status', STATUS_PLAYING]))
+        }
+    }, [active])
 
     const start = (mode, title) => () => {
         resetGameDraft(mode)

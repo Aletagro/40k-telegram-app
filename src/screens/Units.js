@@ -1,7 +1,7 @@
 import React, {useCallback, useReducer} from 'react'
 import {useLocation} from 'react-router-dom'
 import {getUnitsSortesByType, getParentCodexId} from '../utilities/utils'
-import {isCollapseUnitsTypes} from '../utilities/appState'
+import {useTab} from '../navigation/TabContext'
 import {ListCard, ListItem} from '../components/ListCard'
 import CollapseSection from '../components/CollapseSection'
 import HeaderImage from '../components/HeaderImage'
@@ -9,6 +9,7 @@ import HeaderImage from '../components/HeaderImage'
 import map from 'lodash/map'
 
 const Units = () => {
+    const {ui: {isCollapseUnitsTypes}} = useTab()
     const {faction, codexInfo} = useLocation().state
     const [, forceUpdate] = useReducer((x) => x + 1, 0)
     const units = getUnitsSortesByType(faction, codexInfo, undefined, getParentCodexId(faction))
@@ -16,7 +17,7 @@ const Units = () => {
     const handleToggle = useCallback((title) => {
         isCollapseUnitsTypes[title] = !isCollapseUnitsTypes[title]
         forceUpdate()
-    }, [])
+    }, [isCollapseUnitsTypes])
 
     const renderRow = (unit) => <ListItem
         key={unit?.id}

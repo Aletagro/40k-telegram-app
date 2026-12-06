@@ -1,5 +1,15 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Navigation": "탐색",
+    "Main": "홈",
+    "Dashboard": "대시보드",
+    "Profile": "프로필",
+    "User information": "사용자 정보",
+    "Personal details": "개인 정보",
+    "Not specified": "미지정",
+    "Profile saved": "프로필이 저장되었습니다",
+    "Save changes": "변경 사항 저장",
+    "Saving…": "저장 중…",
     "Rules": "규칙",
     "Combat Patrol Rules": "컴뱃 패트롤 규칙",
     "Armies": "군대",
