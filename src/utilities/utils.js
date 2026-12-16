@@ -256,11 +256,13 @@ export const getUnitsSortesByType = (faction, codexInfo, detachmentIds, parentCo
     }
     if (parentCodexId) {
         let parentFactionUnits = filter(dataBase.data.datasheet, datasheet => datasheet.publicationId === parentCodexId)
-        // если родительская армия это спейсмары, то нужно добавить только ванильных маров
+        // если родительская армия это спейсмары, то нужно добавить общие даташиты и даташиты выбранного ордена
         if (find(dataBase.data.publication, ['id', parentCodexId])?.factionKeywordId === Constants.vanilSpaceMarinesId) {
             const notVanilSpaceMarinesArmies = filter(dataBase.data.faction_keyword, ['parentFactionKeywordId', Constants.vanilSpaceMarinesId])
             const notVanilSpaceMarinesUnitsIds = union(...map(notVanilSpaceMarinesArmies, army => map(filter(dataBase.data.datasheet_faction_keyword, (item) => item.factionKeywordId === army.id ), item => item.datasheetId)))
-            parentFactionUnits = filter(parentFactionUnits, unit => !includes(notVanilSpaceMarinesUnitsIds, unit.id))
+            const chapterIds = map(filter(dataBase.data.datasheet_faction_keyword, ['factionKeywordId', faction.id]), 'datasheetId')
+            parentFactionUnits = filter(parentFactionUnits, unit =>
+                !includes(notVanilSpaceMarinesUnitsIds, unit.id) || includes(chapterIds, unit.id))
         }
         if (size(parentFactionUnits)) {
             units = [...units, ...parentFactionUnits]

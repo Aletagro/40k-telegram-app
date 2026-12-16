@@ -140,12 +140,18 @@ const isCommandSquad = (datasheetId) => {
 // Лидеры, уже присоединённые к отряду
 const getAttachedLeaders = (target, exceptUid) => filter(roster.units, unit => unit.uid !== exceptUid && unit.attachedToUid === target.uid)
 
-// К отряду нельзя присоединить второго лидера (или поддержку) того же вида; исключение - отряды с правилом "два лидера"
+// У Death Guard разрешение записано в тексте Leader, а допустимые отряды — в группах лидера.
+const allowsDifferentLeaders = (leaders, target) => {
+    return some(leaders, leader => findAttachGroup(leader, target) && some(dataBase.data.datasheet_rule, rule =>
+        rule.datasheetId === leader.datasheetId && rule.rulesEn?.includes('cannot attach more than one of the same Leader to the same unit')))
+}
+
 const hasSameTypeLeader = (leader, target, type) => {
     const sameType = filter(getAttachedLeaders(target, leader.uid), unit => (findAttachGroup(unit, target)?.bodyguardType || 'leader') === type)
     if (!sameType.length) return false
-    if (type !== 'leader' || !allowsTwoLeaders(target.datasheetId)) return true
-    if (sameType.length > 1) return true
+    if (type !== 'leader' || sameType.length > 1) return true
+    if (leader.datasheetId !== sameType[0].datasheetId && allowsDifferentLeaders([leader, sameType[0]], target)) return false
+    if (!allowsTwoLeaders(target.datasheetId)) return true
     return isCommandSquad(leader.datasheetId) && isCommandSquad(sameType[0].datasheetId)
 }
 
@@ -197,6 +203,16 @@ const getBodyguardIssues = () => {
         if (!target) return
         const byType = groupBy(leaders, leader => findAttachGroup(leader, target)?.bodyguardType || 'leader')
         forEach(byType, (list, type) => {
+            if (list.length < 2) return
+            if (type === 'leader' && allowsDifferentLeaders(list, target)) {
+                const name = getName(target.datasheetId)
+                if (list.length > 2) {
+                    issues.push({uid: target.uid, message: t('{{name}} has more than two {{type}} attached', {name, type: t(type)})})
+                } else if (list[0].datasheetId === list[1].datasheetId) {
+                    issues.push({uid: target.uid, message: t('{{name}} cannot have two copies of {{leader}} attached', {name, leader: getName(list[0].datasheetId)})})
+                }
+                return
+            }
             const isTwoAllowed = type === 'leader' && allowsTwoLeaders(target.datasheetId)
             if (isTwoAllowed) {
                 if (list.length > 2) {
@@ -282,15 +298,22 @@ const getEnhancementIssues = (unit) => {
 const getEnhancementRosterIssues = () => {
     const issues = []
     const withEnhancement = filter(roster.units, 'enhancementId')
-    const counted = filter(withEnhancement, unit => find(dataBase.data.enhancement, ['id', unit.enhancementId])?.isIncludedInEnhancementLimit)
-    const limit = getBattleSize()?.enhancementLimit
-    if (limit && counted.length > limit) issues.push({uids: map(counted, 'uid'), message: t('Too many enhancements: {{count}} of {{limit}}', {count: counted.length, limit})})
+    let count = 0
+    const counted = []
     forEach(groupBy(withEnhancement, 'enhancementId'), (units, id) => {
         const enhancement = find(dataBase.data.enhancement, ['id', id])
+        if (enhancement?.isIncludedInEnhancementLimit) {
+            count += enhancement.enhancementType === 'upgrade' ? 1 : units.length
+            counted.push(...units)
+        }
         if (enhancement && units.length > (enhancement.limit || 1)) {
             issues.push({uids: map(units, 'uid'), message: t('{{name}} can be taken only {{count}} time|{{name}} can be taken only {{count}} times', {name: enhancement.name, count: enhancement.limit || 1})})
         }
     })
+    const limit = getBattleSize()?.enhancementLimit
+    if (limit && count > limit) {
+        issues.push({uids: map(counted, 'uid'), message: t('Too many enhancements: {{count}} of {{limit}}', {count, limit})})
+    }
     return issues
 }
 
@@ -372,7 +395,10 @@ const getAlliedIssues = () => {
 
         forEach(units, unit => {
             if (unit.isWarlord) issues.push({uid: unit.uid, message: t('{{name}}: an allied unit cannot be the Warlord', {name: getName(unit.datasheetId)})})
-            if (unit.enhancementId && !faction.canTakeEnhancements) {
+            // Tallyband Summoners: Entropic Knell прямо разрешён Great Unclean One из Codex: Death Guard.
+            const isEntropicKnell = unit.datasheetId === '9515922a-ddf1-4503-b48c-a0cfb72db6ca'
+                && unit.enhancementId === 'fa2dce92-6a33-4ba4-9401-f3568989a54d'
+            if (unit.enhancementId && !faction.canTakeEnhancements && !isEntropicKnell) {
                 issues.push({uid: unit.uid, message: t('{{unit}}: {{name}} allies cannot take enhancements', {unit: getName(unit.datasheetId), name})})
             }
         })

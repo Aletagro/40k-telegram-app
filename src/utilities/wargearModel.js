@@ -209,6 +209,22 @@ const buildDatasheet = (datasheetId) => {
         })
     })
 
+    // В базе 1008 для Kommandos указан только лимит Kustom Shoota.
+    if (datasheetId === '4476a990-945b-406e-a44f-f5f02cf7c3d4') {
+        forEach(slots, slot => {
+            if (slot.miniatureId !== '7c308a99-d6ff-47ff-b64c-61b5b9c9588c') return
+            forEach(slot.choices, choice => {
+                if (choice.id === slot.defaultId || limits.some(l => l.matched.some(m => m.choiceId === choice.id))) return
+                limits.push({
+                    id: choice.id,
+                    matched: [{slotId: slot.id, choiceId: choice.id}],
+                    names: [choice.label],
+                    tiers: [{modelCount: 0, choiceLimit: 1}]
+                })
+            })
+        })
+    }
+
     return {slots, limits, staticItems}
 }
 
@@ -424,6 +440,7 @@ export const sanitizeLoadouts = (unit) => {
             current = {...current, loadouts: setStoredRaw(current.loadouts, slot, last.choiceId, getStored(current, slot, last.choiceId) - 1)}
         }
     })
+    if (unit.loadouts?.bearers) current.loadouts.bearers = unit.loadouts.bearers
     return current.loadouts
 }
 
@@ -438,11 +455,58 @@ const setStoredRaw = (loadouts, slot, choiceId, value) => {
     return next
 }
 
+// Индексы носителей дополняют обычные счётчики только для рядовых Berzerkers и Jakhals.
+const bearerTypes = [
+    '03b5667f-75fe-4134-b462-95cc0b4e821c',
+    '0755a759-23e4-4ce1-95ab-acceb6ed165a'
+]
+
+export const getBearerGroups = (unit, miniatureId) => {
+    if (!bearerTypes.includes(miniatureId)) return []
+    const count = getMiniatureCounts(unit)[miniatureId]
+    const models = Array.from({length: count}, (_, index) => ({index, choices: []}))
+    const slots = filter(getUnitSlots(unit), {miniatureId})
+    forEach(slots, slot => {
+        const choice = find(slot.choices, item => item.id !== slot.defaultId)
+        const amount = getStored(unit, slot, choice.id)
+        const saved = unit.loadouts?.bearers?.[choice.id] || []
+        // Для старых ростеров без носителей сначала распределяем опции по разным моделям.
+        const ordered = sortBy(models, model => saved.includes(model.index) ? -1 : model.choices.length)
+        forEach(ordered.slice(0, amount), model => model.choices.push(choice))
+    })
+    const groups = groupBy(models, model => map(model.choices, 'id').join('|'))
+    return map(groups, group => ({
+        indices: map(group, 'index'),
+        choices: group[0].choices,
+        label: map(group[0].choices, 'label').join(' + ')
+    }))
+}
+
+export const changeBearer = (unit, slot, choice, index, delta) => {
+    const groups = getBearerGroups(unit, slot.miniatureId)
+    const bearers = {}
+    forEach(groups, group => forEach(group.choices, item => {
+        bearers[item.id] = [...(bearers[item.id] || []), ...group.indices]
+    }))
+    const current = bearers[choice.id] || []
+    const next = delta > 0 ? [...current, index] : filter(current, value => value !== index)
+    const loadouts = setChoiceCount(unit, slot, choice.id, next.length)
+    if (getStored({...unit, loadouts}, slot, choice.id) !== next.length) return unit.loadouts
+    bearers[choice.id] = next
+    return {...loadouts, bearers}
+}
+
 // Что изменено относительно набора по умолчанию: [{miniature, count, label}]
 export const getLoadoutChanges = (unit) => {
     const ix = getIndex()
     const changes = []
+    forEach(getMiniatureCounts(unit), (_, id) => {
+        forEach(getBearerGroups(unit, id), group => {
+            if (group.label) changes.push({miniature: ix.miniatures[id].name, count: group.indices.length, label: group.label, combined: group.choices.length > 1})
+        })
+    })
     forEach(getWargear(unit.datasheetId).slots, slot => {
+        if (bearerTypes.includes(slot.miniatureId)) return
         if (slot.choices.length < 2) return
         const counts = getSlotCounts(unit, slot)
         forEach(slot.choices, choice => {
@@ -520,7 +584,19 @@ export const getUnitWargearByModel = (unit) => {
     const toItems = (counts) => sortBy(filter(map(counts, (count, id) => ({name: itemName(id), count})), item => item.count > 0 && item.name), 'name')
     const result = []
     forEach(miniatureCounts, (count, miniatureId) => {
-        if (count > 0) result.push({miniatureId, name: ix.miniatures[miniatureId]?.name || '', count, items: toItems(byModel[miniatureId] || {})})
+        const groups = getBearerGroups(unit, miniatureId)
+        if (groups.length) {
+            forEach(groups, group => {
+                const items = {}
+                const amount = group.indices.length
+                forEach(filter(slots, {miniatureId}), slot => {
+                    const choice = find(group.choices, item => slot.choices.includes(item)) || find(slot.choices, {id: slot.defaultId})
+                    forEach(choice.items, item => addTo(items, item.id, amount * item.count))
+                })
+                forEach(staticItems[miniatureId], item => addTo(items, item.id, amount * item.count))
+                result.push({miniatureId, name: ix.miniatures[miniatureId].name, count: amount, items: toItems(items)})
+            })
+        } else if (count > 0) result.push({miniatureId, name: ix.miniatures[miniatureId]?.name || '', count, items: toItems(byModel[miniatureId] || {})})
     })
     if (byModel.unit) result.push({miniatureId: '', name: '', count: 0, items: toItems(byModel.unit)})
     return result

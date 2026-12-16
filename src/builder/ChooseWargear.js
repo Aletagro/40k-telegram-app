@@ -5,7 +5,7 @@ import {roster} from '../utilities/appState'
 import {updateUnit, getCompositionModels} from '../utilities/rosterModel'
 import {
     getUnitSlots, getSlotCounts, getSlotTotal, getChoiceMax, setChoiceCount, selectSingleChoice, canSelectSingleChoice,
-    getSlotLimitInfo, getSlotRules, getLoadoutChanges
+    getSlotLimitInfo, getSlotRules, getLoadoutChanges, getBearerGroups, changeBearer
 } from '../utilities/wargearModel'
 import Button from '../components/Button'
 import Modal from '../components/Modal'
@@ -44,6 +44,7 @@ const ChooseWargear = () => {
     const {uid} = useLocation().state
     const navigate = useNavigate()
     const [, forceUpdate] = useReducer((x) => x + 1, 0)
+    const [picker, setPicker] = useState(null)
     const [infoSlot, setInfoSlot] = useState(null)
     const unit = find(roster.units, ['uid', uid])
 
@@ -59,6 +60,29 @@ const ChooseWargear = () => {
     }
 
     const handleStep = (slot, choice, delta) => () => {
+        const groups = getBearerGroups(unit, slot.miniatureId)
+        if (groups.length) {
+            const eligible = filter(groups, group => group.choices.includes(choice) === (delta < 0))
+            const name = find(models, model => model.miniature.id === slot.miniatureId).miniature.name
+            const options = map(eligible, group => ({
+                label: [name, group.label].filter(Boolean).join(' · '),
+                select: () => apply(changeBearer(unit, slot, choice, group.indices[0], delta))
+            }))
+            if (delta > 0 && find(slot.choices, 'isEmpty')) {
+                const champion = find(slots, item => getSlotTotal(unit, item) === 1 &&
+                    item.choices.some(option => option.items[0]?.id === choice.items[0].id))
+                const icon = champion && find(champion.choices, item => !item.isEmpty)
+                if (icon && canSelectSingleChoice(unit, champion, icon.id)) {
+                    options.unshift({
+                        label: find(models, model => model.miniature.id === champion.miniatureId).miniature.name,
+                        select: handleSelect(champion, icon)
+                    })
+                }
+            }
+            if (options.length === 1) options[0].select()
+            else setPicker({title: choice.label, options})
+            return
+        }
         const counts = getSlotCounts(unit, slot)
         apply(setChoiceCount(unit, slot, choice.id, (counts[choice.id] || 0) + delta))
     }
@@ -170,10 +194,24 @@ const ChooseWargear = () => {
                     <button type='button' className={Styles.resetButton} disabled={!isChanged} onClick={handleReset}>{t('Reset to default')}</button>
                 </div>
                 {groups}
+                {map(getLoadoutChanges(unit), (change, index) => change.combined &&
+                    <p key={index} className={Styles.hint}>{change.count}× {change.miniature} · {change.label}</p>
+                )}
                 <div className={Styles.doneBar}><Button className={Styles.done} onClick={handleDone}>{t('Done')}</Button></div>
             </>
             : <p className={Styles.empty}>{t('This unit has no wargear options')}</p>
         }
+        <Modal visible={Boolean(picker)} title={picker?.title} onClose={() => setPicker(null)}>
+            {map(picker?.options, option => <button
+                key={option.label}
+                type='button'
+                className={Styles.option}
+                onClick={() => {
+                    option.select()
+                    setPicker(null)
+                }}
+            >{option.label}</button>)}
+        </Modal>
         <Modal visible={Boolean(infoSlot)} title={t('Options')} onClose={handleCloseInfo}>{renderInfo()}</Modal>
     </div>
 }

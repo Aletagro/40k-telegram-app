@@ -15,9 +15,9 @@ test('наборы миссий и лимиты', () => {
     expect(getScoreLimits(MODE_STANDARD)).toEqual({primaryGame: 45, primaryRound: 15, secondaryGame: 45, secondaryRound: 15, fixedSecondaryCard: 20, battleReady: 10})
 })
 
-test('основные миссии: 25 обычных и 26 патрульных, у каждой есть цели с очками', () => {
+test('основные миссии: 25 обычных и 27 патрульных, у каждой есть цели с очками', () => {
     expect(getPrimaryMissions(MODE_STANDARD)).toHaveLength(25)
-    expect(getPrimaryMissions(MODE_COMBAT_PATROL)).toHaveLength(26)
+    expect(getPrimaryMissions(MODE_COMBAT_PATROL)).toHaveLength(27)
     getPrimaryMissions(MODE_STANDARD).forEach(mission => {
         const detail = getPrimaryMissionDetail(mission.id)
         expect(detail.objectives.length).toBeGreaterThan(0)
@@ -45,10 +45,10 @@ test('вторичные миссии: 18 карт, 4 из них можно б�
         const tactical = getSecondaryMissionDetail(mission.id, 'tactical')
         expect(tactical.objectives.length).toBeGreaterThan(0)
         tactical.objectives.forEach(objective => expect(objective.scorings.length).toBeGreaterThan(0))
-        if (mission.isFixedSecondary) {
-            const fixed = getSecondaryMissionDetail(mission.id, 'fixed')
-            fixed.objectives.forEach(objective => expect(objective.scorings.length).toBeGreaterThan(0))
-        }
+    })
+    missions.filter(mission => mission.isFixedSecondary).forEach(mission => {
+        const fixed = getSecondaryMissionDetail(mission.id, 'fixed')
+        fixed.objectives.forEach(objective => expect(objective.scorings.length).toBeGreaterThan(0))
     })
 })
 
