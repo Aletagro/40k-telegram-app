@@ -40,3 +40,59 @@
 .footer b {
   color: var(--gold);
 }
+
+.companion {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    width: 100%;
+    min-height: 112px;
+    margin-top: 16px;
+    padding: 16px 36% 16px 16px;
+    border-radius: 16px;
+    border: 1px solid #f5dc8980;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #1d100c;
+    color: white;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.companion::before,
+.companion::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+}
+
+.companion::before {
+    left: 14%;
+    width: 92%;
+    background: url('../../images/malekith.png') center 38% / cover;
+}
+
+.companion::after {
+    background: linear-gradient(90deg, #1d100c 0%, #1d100cee 40%, #1d100c99 60%, transparent 76%);
+}
+
+.companion strong {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.companion b {
+    margin-top: 12px;
+    color: #f5dc89;
+    font-size: 16px;
+}
+
+.companion:active {
+    filter: brightness(1.15);
+}

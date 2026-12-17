@@ -1,5 +1,7 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Explore the Mortal Realms": "필멸의 영역을 탐험하세요",
+    "Open app": "앱 열기",
     "Navigation": "탐색",
     "Main": "홈",
     "Dashboard": "대시보드",

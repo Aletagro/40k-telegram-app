@@ -13,6 +13,8 @@ import Styles from './styles/Main.module.css'
 
 const {metadata} = require('../utilities/db')
 
+const companionUrl = 'https://t.me/AoSCommunity_bot?startapp'
+
 const Main = () => {
     const [, forceUpdate] = useReducer(value => value + 1, 0)
 
@@ -68,6 +70,17 @@ const Main = () => {
             </div>
             <LanguageSelect />
             <SupportCard />
+            {main.tgId && !main.vkId && (
+                <button
+                    type='button'
+                    className={Styles.companion}
+                    onClick={() => window.Telegram.WebApp.openTelegramLink(companionUrl)}
+                >
+                    <strong>Warhammer Age of Sigmar</strong>
+                    <span>{t('Explore the Mortal Realms')}</span>
+                    <b>{t('Open app')} <span aria-hidden='true'>→</span></b>
+                </button>
+            )}
             <p className={Styles.footer}>{t('For feedback -')} <b>@RukosuevKrasavchik</b></p>
             <p className={Styles.footer}>Database version {metadata?.data_version}</p>
         </div>

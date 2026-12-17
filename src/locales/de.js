@@ -1,5 +1,7 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Explore the Mortal Realms": "Entdecke die Reiche der Sterblichen",
+    "Open app": "App öffnen",
     "Navigation": "Navigation",
     "Main": "Start",
     "Dashboard": "Dashboard",
