@@ -1,5 +1,14 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Filters": "筛选",
+    "Hide Legends": "隐藏传奇单位",
+    "Recent searches": "最近搜索",
+    "Show all": "显示全部",
+    "No results found": "未找到结果",
+    "Weapons": "武器",
+    "Datasheet Abilities": "单位技能",
+    "Hide Combat Patrol": "隐藏战斗巡逻",
+    "Secondary Missions": "次要任务",
     "Explore the Mortal Realms": "探索凡世诸域",
     "Open app": "打开应用",
     "Navigation": "导航",

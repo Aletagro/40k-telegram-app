@@ -1,110 +1,188 @@
+import React, {useMemo, useState} from 'react'
+import {useNavigate} from 'react-router-dom'
+import {escapeRegExp, map, uniq} from 'lodash'
 import {t} from '../utilities/i18n'
-import React, {useState, useReducer} from 'react'
-import useDebounce from '../utilities/useDebounce'
-import {sortByName, getUnitPounts, getStratagemPhases} from '../utilities/utils'
+import {getStratagemPhases} from '../utilities/utils'
+import {getSearchIndex, normalize, searchIndex} from '../utilities/searchIndex'
 import {useTab} from '../navigation/TabContext'
-import {ListCard, ListItem} from '../components/ListCard'
+import useDebounce from '../utilities/useDebounce'
 import CollapseSection from '../components/CollapseSection'
+import {ListCard, ListItem} from '../components/ListCard'
 import Ability from '../components/Ability'
-
-import map from 'lodash/map'
-import size from 'lodash/size'
-import find from 'lodash/find'
-import filter from 'lodash/filter'
-import includes from 'lodash/includes'
-import lowerCase from 'lodash/lowerCase'
-
+import {MissionInfoModal} from '../dashboard/MissionPick'
+import ToggleRow from '../components/ToggleRow'
 import Styles from './styles/Search.module.css'
 
-const dataBase = require('../utilities/db')
+const db = require('../utilities/db')
+const historyKey = '40k.search.history'
+const readHistory = () => {
+    try {
+        return JSON.parse(localStorage.getItem(historyKey)) || []
+    } catch {
+        return []
+    }
+}
+
+const destination = ({category, item, unit, faction, grandFaction}) => {
+    switch (category) {
+        case 'Datasheets': return ['datasheet', {unit: item}]
+        case 'Weapons':
+        case 'Datasheet Abilities': return ['datasheet', {unit, focusId: item.id}]
+        case 'Armies': return ['army', {faction: item, grandFaction}]
+        case 'Rules': return ['rules', {paragraph: item}]
+        case 'Army Rules': return ['armyRules', {faction, data: [item]}]
+        case 'Detachments': return ['detachment', {detachment: item}]
+        default: return null
+    }
+}
+
+function highlight(text, pattern, snippet = false) {
+    if (!pattern) return text
+    if (snippet) {
+        const start = Math.max(0, text.search(pattern) - 36)
+        const end = start + 144
+        text = (start ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '')
+    }
+    return text.split(pattern).map((part, i) => i % 2 ? <mark key={i}>{part}</mark> : part)
+}
+
+function Result({entry, pattern, remember}) {
+    const navigate = useNavigate()
+    const [open, setOpen] = useState(false)
+    const {category, title, item, unit, rank, source, keywords, legend, patrol, kind} = entry
+    const route = destination(entry)
+    const points = entry.points
+    const subtitle = [
+        legend && 'Legends', patrol && !source?.includes('Combat Patrol') && t('Combat Patrol'),
+        source, rank === 4 && (keywords || entry.rules)
+    ].filter(Boolean).join(' · ')
+
+    const select = () => {
+        if (!open) remember()
+        if (!route) return setOpen(!open)
+        const [path, state] = route
+        navigate('/' + path, {state: {title: unit?.name || title, ...state}})
+    }
+
+    return <>
+        <ListItem
+            title={highlight(title, pattern)}
+            subtitle={<>
+                {highlight(subtitle, pattern)}
+                {rank === 5 && <span className={Styles.snippet}>{highlight(entry.text, pattern, true)}</span>}
+            </>}
+            image={unit?.rowImage || item.rowImage}
+            rightText={points ? points + ' pts' : item.cpCost ? item.cpCost + ' CP' : undefined}
+            onClick={select}
+        />
+        {open && kind && <MissionInfoModal mission={item} kind={kind}
+            secondaryMode={item.isFixedSecondary ? 'fixed' : 'tactical'} onClose={() => setOpen(false)} />}
+        {open && !kind && <Ability ability={item} isEnchancement={category === 'Enhancements'}
+            phases={category === 'Stratagems' ? getStratagemPhases(item.id) : undefined} />}
+    </>
+}
 
 const Search = () => {
     const {ui: {search}} = useTab()
-    const [value, setValue] = useState(search.value)
-    const [, forceUpdate] = useReducer((x) => x + 1, 0)
+    const [state, setState] = useState(() => ({...search}))
+    const {value, options, category, collapsed, limit} = state
+    const [query, setQuery] = useState(value)
+    const [recent, setRecent] = useState(readHistory)
+    const [filters, setFilters] = useState(false)
 
-    useDebounce(() => {
-        if (value) {
-            const query = lowerCase(value)
-            const find20 = (table, field, order) => sortByName(filter(dataBase.data[table], item => includes(lowerCase(item[field]), query)).slice(0, 20), order)
-            search.Datasheets = find20('datasheet', 'name')
-            search.Rules = find20('rule_container', 'title', 'displayOrder')
-            search.Detachments = find20('detachment', 'name', 'displayOrder')
-            search.Stratagems = find20('stratagem', 'name')
-        } else {
-            search.Datasheets = []
-            search.Rules = []
-            search.Detachments = []
-            search.Stratagems = []
+    const update = changes => {
+        Object.assign(search, changes)
+        setState({...search})
+    }
+    useDebounce(() => setQuery(value), [value], 160)
+
+    const groups = useMemo(() => normalize(query) ? searchIndex(getSearchIndex(db.data), query, options) : {}, [query, options])
+    const terms = uniq(normalize(query).split(' ').filter(Boolean)).sort((a, b) => b.length - a.length)
+    const pattern = terms.length ? new RegExp('(' + terms.map(escapeRegExp).join('|') + ')', 'iu') : null
+
+    const saveHistory = items => {
+        setRecent(items)
+        try {
+            localStorage.setItem(historyKey, JSON.stringify(items))
+        } catch {
+            // Storage can be unavailable in a private webview.
         }
-        forceUpdate()
-      }, [value], 300
-    )
-
-    const handleChange = (e) => {
-        search.value = e.target.value
-        setValue(e.target.value)
     }
-
-    const handleToggle = (type) => {
-        search.expand[type] = !search.expand[type]
-        forceUpdate()
+    const remember = () => saveHistory(uniq([query.trim(), ...recent]).slice(0, 8))
+    const selectCategory = (name, limit = 30) => {
+        update({category: name, limit, collapsed: {...collapsed, [name]: false}})
+        window.scrollTo(0, 0)
     }
+    const change = text => update({value: text, category: '', collapsed: {}, limit: 30})
+    const toggle = key => update({options: {...options, [key]: !options[key]}})
+    const active = groups[category] ? category : ''
+    const chip = (key, label) => <button key={key} type='button' aria-pressed={active === key}
+        onClick={() => selectCategory(key)}>{label}</button>
 
-    const renderDatasheet = (unit) => <ListItem
-        key={unit.id}
-        title={unit.name}
-        rightText={getUnitPounts(unit) ? `${getUnitPounts(unit)} pts` : undefined}
-        image={unit.rowImage}
-        navigateTo='datasheet'
-        state={{unit}}
-    />
+    const hasQuery = Boolean(normalize(value))
+    const categories = Object.keys(groups)
 
-    const renderRule = (rule) => <ListItem
-        key={rule.id}
-        title={rule.title}
-        subtitle={rule.subtitle || t('rule')}
-        navigateTo='rules'
-        state={{paragraph: rule}}
-    />
+    const section = name => {
+        const results = groups[name]
+        const count = active ? limit : 5
+        const showAll = () => {
+            if (active) update({limit: Infinity})
+            else selectCategory(name, Infinity)
+        }
 
-    const renderDetachment = (detachment) => <ListItem
-        key={detachment.id}
-        title={detachment.name}
-        subtitle={find(dataBase.data.publication, ['id', detachment.publicationId])?.name}
-        navigateTo='detachment'
-        state={{detachment}}
-    />
-
-    const renderStratagem = (stratagem) => <Ability
-        key={stratagem.id}
-        ability={stratagem}
-        phases={getStratagemPhases(stratagem.id)}
-    />
-
-    const renderGroup = (type, renderItem, asCards) => size(search[type])
-        ? <CollapseSection key={type} title={t(type)} count={size(search[type])} expanded={search.expand[type]} onToggle={handleToggle}>
-            {asCards ? map(search[type], renderItem) : <ListCard>{map(search[type], renderItem)}</ListCard>}
+        return <CollapseSection key={name} title={t(name)} meta={results.length}
+            expanded={!collapsed[name]}
+            onToggle={() => update({collapsed: {...collapsed, [name]: !collapsed[name]}})}>
+            <ListCard>
+                {results.slice(0, count).map(entry => <Result
+                    key={entry.item.id + (entry.unit?.id || '') + query}
+                    entry={entry} pattern={pattern} remember={remember}
+                />)}
+                {results.length > count && <button type='button' className={Styles.more} onClick={showAll}>
+                    {t('Show all')} ({results.length})
+                </button>}
+            </ListCard>
         </CollapseSection>
-        : null
+    }
 
+    const handleKeyDown = event => {
+        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        event.currentTarget.blur()
+    }
+
+    const placeholder = t('Search datasheets, rules, stratagems')
     return <>
         <div className={Styles.searchBar}>
-            <input
-                className={Styles.input}
-                defaultValue={search.value}
-                onChange={handleChange}
-                autoFocus
-                placeholder={t('Search datasheets, rules, stratagems')}
-                type='search'
-                name='search'
-            />
+            <input className={Styles.input} type='search' value={value} onChange={e => change(e.target.value)}
+                onKeyDown={handleKeyDown} placeholder={placeholder} aria-label={placeholder}
+                autoFocus autoComplete='off' enterKeyHint='search' />
         </div>
-        <div id='column' className='Chapter'>
-            {renderGroup('Datasheets', renderDatasheet)}
-            {renderGroup('Rules', renderRule)}
-            {renderGroup('Detachments', renderDetachment)}
-            {renderGroup('Stratagems', renderStratagem, true)}
+        <div className={Styles.page}>
+            {hasQuery && <div className={Styles.chips} key={query}>
+                <button type='button' aria-expanded={filters} aria-pressed={filters || options.hideLegends || options.hidePatrol}
+                    onClick={() => setFilters(!filters)}>{t('Filters')}</button>
+                {chip('', t('All'))}
+                {map(categories, name => chip(name, t(name)))}
+            </div>}
+            {hasQuery && filters && <div className={Styles.settings}>
+                <ToggleRow label={t('Hide Legends')} checked={options.hideLegends} onChange={() => toggle('hideLegends')} />
+                <ToggleRow label={t('Hide Combat Patrol')} checked={options.hidePatrol} onChange={() => toggle('hidePatrol')} />
+            </div>}
+            {!hasQuery && recent.length > 0 && <>
+                <div className={Styles.heading}>{t('Recent searches')}
+                    <button type='button' onClick={() => saveHistory([])}>{t('Clear')}</button>
+                </div>
+                {recent.map(text => <div key={text} className={Styles.recent}>
+                    <button type='button' onClick={() => change(text)}>{text}</button>
+                    <button type='button' aria-label={t('Delete') + ' ' + text}
+                        onClick={() => saveHistory(recent.filter(item => item !== text))}>×</button>
+                </div>)}
+            </>}
+            {hasQuery && query === value && (
+                !Object.keys(groups).length ? <p role='status'>{t('No results found')}</p>
+                    : active ? section(active) : map(categories, section)
+            )}
         </div>
     </>
 }

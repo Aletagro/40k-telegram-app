@@ -1,5 +1,14 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Filters": "Filtri",
+    "Hide Legends": "Nascondi Legends",
+    "Recent searches": "Ricerche recenti",
+    "Show all": "Mostra tutti",
+    "No results found": "Nessun risultato",
+    "Weapons": "Armi",
+    "Datasheet Abilities": "Abilità delle unità",
+    "Hide Combat Patrol": "Nascondi Combat Patrol",
+    "Secondary Missions": "Missioni secondarie",
     "Explore the Mortal Realms": "Esplora i Reami Mortali",
     "Open app": "Apri app",
     "Navigation": "Navigazione",

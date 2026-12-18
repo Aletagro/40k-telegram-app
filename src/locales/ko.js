@@ -1,5 +1,14 @@
 // Переводы интерфейса. Ключ - английский текст; "a|b" - формы единственного/множественного числа
 const dictionary = {
+    "Filters": "필터",
+    "Hide Legends": "레전드 숨기기",
+    "Recent searches": "최근 검색어",
+    "Show all": "모두 보기",
+    "No results found": "검색 결과 없음",
+    "Weapons": "무기",
+    "Datasheet Abilities": "유닛 능력",
+    "Hide Combat Patrol": "컴뱃 패트롤 숨기기",
+    "Secondary Missions": "보조 임무",
     "Explore the Mortal Realms": "필멸의 영역을 탐험하세요",
     "Open app": "앱 열기",
     "Navigation": "탐색",

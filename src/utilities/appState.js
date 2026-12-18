@@ -43,19 +43,13 @@ export const gameDraft = {
     manual: {}
 }
 
-export const search = {
+export const createSearch = () => ({
     value: '',
-    Datasheets: [],
-    Rules: [],
-    Stratagems: [],
-    Detachments: [],
-    expand: {
-        Datasheets: true,
-        Rules: true,
-        Stratagems: true,
-        Detachments: true
-    }
-}
+    options: {hideLegends: false, hidePatrol: false},
+    collapsed: {},
+    category: '',
+    limit: 30
+})
 
 export const calc = {
     units: [{...Constants.newCalcUnit}]

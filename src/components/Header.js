@@ -30,8 +30,8 @@ const Header = () => {
             navigationState.isBuilder = false
         } else if (pathname === '/search') {
             search.value = ''
-            search.Datasheets = []
-            search.Rules = []
+            search.category = ''
+            search.collapsed = {}
         } else if (pathname === '/units') {
             forEach(Constants.defaultIsCollapseUnitsTypes, clearCollapseUnitsType)
         } else if (pathname === '/lists') {

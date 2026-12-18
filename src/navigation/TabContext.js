@@ -1,9 +1,9 @@
 import {createContext, useContext} from 'react'
-import {search, isCollapseUnitsTypes} from '../utilities/appState'
+import {createSearch, isCollapseUnitsTypes} from '../utilities/appState'
 
 // Поиск и раскрытые разделы независимы в каждом табе. Редактируемый ростер остаётся один.
 export const createTabUiState = () => ({
-    search: {...search, expand: {...search.expand}},
+    search: createSearch(),
     isCollapseUnitsTypes: {...isCollapseUnitsTypes}
 })
 

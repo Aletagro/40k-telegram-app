@@ -1,5 +1,5 @@
 import {t} from '../utilities/i18n'
-import React, {useState} from 'react'
+import React, {useState, useRef, useEffect} from 'react'
 import {useLocation} from 'react-router-dom'
 // import Constants from '../Constants'
 // import {calc} from '../utilities/appState'
@@ -31,7 +31,17 @@ const ShieldIcon = () => <svg className={Styles.shield} viewBox='0 0 24 24' aria
 const Datasheet = () => {
     const [modalData, setModalData] = useState({visible: false, title: '', text: ''})
     // const navigate = useNavigate()
-    const unit = useLocation().state.unit
+    const {unit, focusId} = useLocation().state
+    const focus = useRef(null)
+    useEffect(() => {
+        if (!focusId) return
+        const frame = requestAnimationFrame(() => focus.current?.scrollIntoView({block: 'center'}))
+        return () => cancelAnimationFrame(frame)
+    }, [focusId])
+    const focusRef = item => item.id === focusId ? focus : null
+    const focusAbility = (item, card) => item.id === focusId
+        ? <div key={item.id} ref={focus}>{card}</div>
+        : card
     const miniatures = sortByName(filter(dataBase.data.miniature, ['datasheetId', unit.id]), 'displayOrder')
     const invulSaves = filter(dataBase.data.invulnerable_save, ['datasheetId', unit.id])
     const wargearOptionGroups = filter(dataBase.data.wargear_option_group, wargearOptionGroup => wargearOptionGroup.datasheetId === unit.id)
@@ -119,7 +129,7 @@ const Datasheet = () => {
     const renderWeapon = (titles, getValues) => (weapon) => {
         const weaponAbilities = getWeaponAbilities(weapon.id)
         const isProfile = weapon.weaponName !== weapon.name
-        return <div key={weapon.id} className={Styles.weapon}>
+        return <div key={weapon.id} ref={focusRef(weapon)} className={Styles.weapon}>
             <div className={Styles.weaponName}>
                 <span>{isProfile ? `${weapon.weaponName} - ${weapon.name}` : weapon.name}</span>
                 {isProfile
@@ -157,7 +167,7 @@ const Datasheet = () => {
     />
 
     const renderAbility = (ability, index) => <React.Fragment key={ability.id}>
-        <Ability ability={ability} />
+        {focusAbility(ability, <Ability ability={ability} />)}
         {map(datasheetSubAbilities[index], renderSubAbility)}
     </React.Fragment>
 
@@ -165,12 +175,13 @@ const Datasheet = () => {
         type='button'
         onClick={handleOpenModal(ability.name, replaceAsterisks(ability.rules))}
         key={ability.name}
+        ref={focusRef(ability)}
         className={Styles.coreChip}
     >
         {ability.name}
     </button>
 
-    const renderAdditionalAbility = (ability) => <Ability key={ability.id} ability={ability} kind='rule' />
+    const renderAdditionalAbility = (ability) => focusAbility(ability, <Ability key={ability.id} ability={ability} kind='rule' />)
 
     const renderCharacteristic = (characteristic) => <div key={characteristic.title} className={Styles.stat}>
         <span className={Styles.statTitle}>{characteristic.title}</span>
@@ -277,7 +288,7 @@ const Datasheet = () => {
             {size(wargearAbilities)
                 ? <>
                     <SectionTitle>{t('Wargear Abilities')}</SectionTitle>
-                    {map(wargearAbilities, item => <Ability key={item.id} ability={{name: item.name, rules: item.ruleText}} />)}
+                    {map(wargearAbilities, item => focusAbility(item, <Ability key={item.id} ability={{name: item.name, rules: item.ruleText}} />))}
                 </>
                 : null
             }
