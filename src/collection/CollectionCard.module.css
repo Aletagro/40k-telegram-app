@@ -1,0 +1,28 @@
+.sheet {
+    position: fixed;
+    top: 0;
+    left: -10000px;
+    box-sizing: border-box;
+    width: 360px;
+    border: solid #b0953f;
+    background: #101114;
+    color: #fff9e5;
+    padding-bottom: 20px;
+    font: 15px/20px 'Minion Pro Bold', serif;
+    text-align: center;
+}
+.hero {
+    padding: 16px 12px 0;
+    color: #f3d886;
+    background: linear-gradient(180deg, #30291c, #101114);
+    font-size: 19px;
+}
+.brand { font-size: 13px; letter-spacing: 4px; }
+.title { color: #fff9e5; font-size: 28px; line-height: 30px; margin: 14px 0 5px; }
+.metrics { display: flex; padding: 18px 12px 0; }
+.metrics > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.metrics span { display: block; font-size: 26px; line-height: 30px; color: #f3d886; }
+.bar { margin: 12px 20px 0; text-align: left; }
+.bar span { float: right; color: #f3d886; }
+.track { background: #51462c; margin-top: 5px; }
+.track div { height: 4px; background: #f3d886; }

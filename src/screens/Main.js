@@ -5,6 +5,7 @@ import HeaderImage from '../components/HeaderImage'
 import SupportCard from '../components/SupportCard'
 import LanguageSelect from '../components/LanguageSelect'
 import {canLinkAccounts} from '../utilities/linkAccounts'
+import {syncCollection} from '../collection/sync'
 import {main, isOwner} from '../utilities/appState'
 import {fetchUser as getUser, registerUser} from '../utilities/api'
 import spaceMarine from '../images/spaceMarine.jpeg'
@@ -37,6 +38,7 @@ const Main = () => {
                 main.user = registration.user_info
             }
         }
+        syncCollection(main.user)
         forceUpdate()
     }, [])
 

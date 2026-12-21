@@ -1,0 +1,263 @@
+.summary {
+    --progress-gold: #f0d98a;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.overview, .homeOverview {
+    padding: 12px 16px;
+    font: 14px/20px 'Minion Pro Regular';
+}
+
+.homeOverview {
+    --progress-gold: var(--gold);
+    background: linear-gradient(135deg, var(--card-active), var(--card));
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+}
+
+.homeOverview .progressLabel { color: var(--text); }
+.homeOverview strong { color: var(--gold-light); }
+.overview strong { color: #f0d98a; }
+
+.overview {
+    background: linear-gradient(135deg, #14100a, #30260e);
+    color: #e2d39e;
+}
+
+.progressGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 10px;
+    overflow-wrap: anywhere;
+}
+
+.progressLabel { color: #fff7dd; }
+.queue { margin-top: 6px; }
+
+.overview strong, .homeOverview strong {
+    font: 20px/24px 'Minion Pro Bold';
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 12px 0;
+}
+
+.stats button {
+    color: var(--gold-light);
+    background: transparent;
+    border: none;
+    padding: 0 4px;
+    font: 14px/16px 'Minion Pro Regular';
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.stats button + button {
+    border-left: 1px solid var(--line);
+}
+
+.stats strong {
+    display: block;
+    font: 20px/24px 'Minion Pro Bold';
+    color: var(--text);
+    margin-bottom: 4px;
+}
+
+.progress {
+    display: block;
+    appearance: none;
+    width: 100%;
+    margin-top: 8px;
+    height: 4px;
+    border: none;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #ffffff38;
+}
+
+.progress::-webkit-progress-bar { background: transparent; }
+.progress::-webkit-progress-value { background: var(--progress-gold); }
+.progress::-moz-progress-bar { background: var(--progress-gold); }
+
+.row, .model {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
+    gap: 8px;
+}
+.actions button { min-width: 0; overflow-wrap: anywhere; }
+
+.model, .counter button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.row {
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.model {
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 56px;
+    color: var(--text);
+    font: 16px/20px 'Minion Pro Bold';
+    overflow-wrap: anywhere;
+}
+
+.model img {
+    width: 40px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.model small {
+    display: block;
+    color: var(--gold-light);
+    font: 14px/16px 'Minion Pro Regular';
+    margin-top: 4px;
+}
+
+.row .quick, .row .counter {
+    box-sizing: border-box;
+    flex: 0 0 96px;
+    width: 96px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+}
+
+.counter {
+    display: grid;
+    grid-template-columns: 1fr 32px 1fr;
+    align-items: center;
+}
+
+.counter button {
+    height: 100%;
+    color: var(--gold);
+    font-size: 20px;
+}
+
+.counter button:disabled { opacity: 0.35; }
+.counter input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    padding: 0;
+    text-align: center;
+    font: 18px 'Minion Pro Bold';
+    color: var(--text);
+}
+
+.exportOptions { display: grid; gap: 16px; }
+.error { color: #e06c5c; }
+
+.empty {
+    margin: 32px 0 16px;
+    text-align: center;
+    font: 20px/24px 'Minion Pro Bold';
+    color: var(--text);
+}
+
+.edit {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 40px;
+    background: transparent;
+    color: var(--gold);
+    border: none;
+    cursor: pointer;
+}
+
+@media (max-width: 400px) {
+    .row { gap: 4px; }
+    .model { gap: 8px; }
+    .model img { width: 32px; height: 52px; }
+    .edit { width: 32px; }
+}
+
+.paintAll, .save {
+    margin-top: 12px;
+}
+
+.motivation {
+    margin: 24px auto;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--gold);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--card-active), var(--card));
+}
+
+.motivation p {
+    max-width: 28ch;
+    margin: 12px auto 20px;
+    color: var(--text);
+    font: 20px/24px 'Minion Pro Bold';
+}
+
+.overview {
+    background-size: cover;
+    background-position: center;
+    text-shadow: 0 1px 3px #100d07;
+}
+.range { margin-top: 8px; color: #fff7dd; }
+.complete {
+    border: 3px solid #b0953f;
+}
+.complete .range { color: #ffe08b; }
+.preview {
+    display: block;
+    width: 100%;
+    max-height: 53vh;
+    object-fit: contain;
+    margin-bottom: 14px;
+}
+
+.page, .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    color: var(--text);
+}
+.page { padding: 10px 12px 24px; }
+.stack { gap: 8px; }
+.stack > .row, .squad {
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 0 10px;
+}
+.squad .row:last-child { border: none; }
+.squad .row + .row { padding: 6px 0; min-height: 42px; }
+.squad .row + .row .model { font: 15px/18px 'Minion Pro Regular'; min-height: 42px; }
+.model img { object-fit: cover; border-radius: 8px; height: 52px; }
+.row { color: var(--text); flex-shrink: 0; }
+.counter input { background: transparent; }
+.row .quick { font-size: 14px; line-height: 15px; overflow-wrap: anywhere; }
+.exportOptions h4, .status { color: var(--text); }

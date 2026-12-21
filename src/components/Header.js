@@ -17,8 +17,8 @@ import Styles from './styles/Header.module.css'
 const Header = () => {
     const navigate = useNavigate()
     const {pathname, state} = useLocation()
-    const {root, tab, ui: {search, isCollapseUnitsTypes}} = useTab()
-    const rootTitle = tab === 'builder' ? t('Builder') : tab === 'dashboard' ? t('Dashboard') : 'Warhammer 40K'
+    const {root, tab, headerAction, ui: {search, isCollapseUnitsTypes}} = useTab()
+    const rootTitle = tab === 'collection' ? t('My Collection') : tab === 'builder' ? t('Builder') : tab === 'dashboard' ? t('Dashboard') : 'Warhammer 40K'
 
     const clearCollapseUnitsType = (_, key) => {
         isCollapseUnitsTypes[key] = false
@@ -58,6 +58,11 @@ const Header = () => {
 
     const renderRightButton = () => {
         switch (pathname) {
+            case '/collection':
+            case '/collection/models':
+                return headerAction && <button id={Styles.rightButton} aria-label={headerAction.label} onClick={headerAction.onClick}>
+                    <img src={Export} alt="" />
+                </button>
             case '/search':
                 return null
             case '/builder':

@@ -3,6 +3,8 @@ import {Route, Routes} from 'react-router-dom'
 import {ToastContainer} from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import {main} from './utilities/appState'
+import Collection from './collection/Collection'
+import {watchCollectionExit} from './collection/sync'
 import Main from './screens/Main'
 import MainRules from './screens/MainRules'
 import Armies from './screens/Armies'
@@ -80,6 +82,7 @@ function AppScreens() {
 }
 
 function App() {
+  useEffect(watchCollectionExit, [])
   useEffect(() => {
     if (!tg) {
       return
@@ -98,6 +101,8 @@ function App() {
 
 function AppRoutes() {
   return <Routes>
+      <Route path="collection" element={<Collection />} />
+      <Route path="collection/models" element={<Collection />} />
       <Route index element={<Main />} />
       <Route path={'mainRules'} element={<MainRules />} />
       <Route path={'armies'} element={<Armies />} />

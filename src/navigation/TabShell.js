@@ -10,7 +10,8 @@ import './tabs.css'
 const TABS = [
     {id: 'main', root: '/', label: 'Main', icon: 'home'},
     {id: 'builder', root: '/userLists', label: 'Builder', icon: 'banner'},
-    {id: 'dashboard', root: '/dashboard', label: 'Dashboard', icon: 'swords'}
+    {id: 'dashboard', root: '/dashboard', label: 'Dashboard', icon: 'swords'},
+    {id: 'collection', root: '/collection', label: 'Collection', icon: 'collection'}
 ]
 
 const builderPaths = [
@@ -24,6 +25,7 @@ const dashboardPaths = [
 ]
 
 export const getRouteTab = pathname => {
+    if (pathname === '/collection' || pathname === '/collection/models') return 'collection'
     if (pathname === '/') return 'main'
     if (includes(builderPaths, pathname)) return 'builder'
     if (includes(dashboardPaths, pathname)) return 'dashboard'
@@ -36,6 +38,7 @@ const Stack = ({tab, active, onOpen, controllers, children}) => {
     const positions = useRef(new Map())
     const currentKey = useRef(location.key)
     const activeRef = useRef(active)
+    const [headerAction, setHeaderAction] = useState(null)
     const [ui] = useState(createTabUiState)
 
     const remember = useCallback(() => {
@@ -89,7 +92,7 @@ const Stack = ({tab, active, onOpen, controllers, children}) => {
     }, [active, location.pathname, navigator, tab.root])
 
     const navigationContext = useMemo(() => ({...context, navigator}), [context, navigator])
-    const tabContext = useMemo(() => ({active, root: tab.root, tab: tab.id, ui}), [active, tab, ui])
+    const tabContext = useMemo(() => ({active, root: tab.root, tab: tab.id, ui, headerAction, setHeaderAction}), [active, tab, ui, headerAction])
 
     return <TabContext.Provider value={tabContext}>
         <NavigationContext.Provider value={navigationContext}>
@@ -99,7 +102,9 @@ const Stack = ({tab, active, onOpen, controllers, children}) => {
 }
 
 const TabIcon = ({name}) => <svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.7' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-    {name === 'home' ? <>
+    {name === 'collection' ? <>
+        <path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10M7 4.5l10 5V14"/>
+    </> : name === 'home' ? <>
         <path d='m3 10 9-7 9 7v11H3Z'/><path d='M9 21v-8h6v8'/>
     </> : name === 'banner' ? <>
         <path d='M2 4h20M12 1v3M12 16v7'/><path d='M4 4h16v15l-8-3-8 3V4Z'/>
