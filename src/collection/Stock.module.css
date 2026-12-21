@@ -1,0 +1,36 @@
+.check, .filter {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0 14px;
+    margin-bottom: 14px;
+    color: var(--text);
+}
+.header, .row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 12px 0;
+    color: var(--gold-light);
+    font: 16px/20px 'Minion Pro Bold';
+    cursor: pointer;
+}
+.header:disabled { cursor: default; }
+.count { display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; color: var(--gold-light); }
+.count b { color: inherit; }
+.group { padding-top: 12px; border-bottom: 1px solid var(--line); }
+.group strong { font: 17px/22px 'Minion Pro Bold'; }
+.row { color: var(--text); font-family: 'Minion Pro Regular'; overflow-wrap: anywhere; }
+.row + .row { border-top: 1px solid var(--line); }
+.add { width: 100%; margin: 12px 0; }
+.check small, .check p, .usedUp { color: var(--muted); }
+.check p { text-align: center; margin: 12px 0; }
+.check .error, .error { color: #e06c5c; }
+.ready { color: #94c89b; }
+.partial { color: var(--gold-light); }
+.ready, .partial, .usedUp { display: block; }

@@ -1,3 +1,4 @@
+import useCollectionFilter from '../collection/useCollectionFilter'
 import {t} from '../utilities/i18n'
 import React from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -44,6 +45,7 @@ const AddUnit = () => {
     const navigate = useNavigate()
     const {unitsType, isAllied, alliedFactionIds} = useLocation().state
     const allied = isAllied ? getAlliedBlocks(alliedFactionIds) : []
+    const collection = useCollectionFilter(isAllied ? allied.flatMap(block => block.units) : unitsType.units, !!isAllied)
     const [expanded, setExpanded] = React.useState({})
 
     const handleClick = (datasheet, alliedFactionId = '') => () => {
@@ -57,7 +59,7 @@ const AddUnit = () => {
         return <ListItem
             key={datasheet.id}
             title={datasheet.name}
-            subtitle={isLimit ? t('Limit reached') : undefined}
+            subtitle={collection.subtitle(datasheet, isLimit ? t('Limit reached') : undefined)}
             rightText={points ? `${points} pts` : undefined}
             image={datasheet.rowImage}
             onClick={isLimit ? undefined : handleClick(datasheet, alliedFactionId)}
@@ -67,16 +69,15 @@ const AddUnit = () => {
 
     const handleToggle = (title) => setExpanded(state => ({...state, [title]: !state[title]}))
 
-    if (isAllied) {
-        return <div id='column' className='Chapter'>
-            {map(allied, block => <CollapseSection key={block.title} title={block.title} expanded={Boolean(expanded[block.title])} onToggle={handleToggle}>
-                <ListCard>{map(block.units, unit => renderRow(unit, block.alliedFactionId))}</ListCard>
-            </CollapseSection>)}
-        </div>
-    }
-
     return <div id='column' className='Chapter'>
-        <ListCard>{map(unitsType.units, unit => renderRow(unit))}</ListCard>
+        {collection.toggle}
+        {isAllied ? allied.map(block => {
+            const units = collection.visible(block.units)
+            if (!units.length) return null
+            return <CollapseSection key={block.title} title={block.title} expanded={Boolean(expanded[block.title])} onToggle={handleToggle}>
+                <ListCard>{units.map(unit => renderRow(unit, block.alliedFactionId))}</ListCard>
+            </CollapseSection>
+        }) : <ListCard>{collection.visible(unitsType.units).map(unit => renderRow(unit))}</ListCard>}
     </div>
 }
 

@@ -4,6 +4,7 @@ import {createSearch, isCollapseUnitsTypes} from '../utilities/appState'
 // Поиск и раскрытые разделы независимы в каждом табе. Редактируемый ростер остаётся один.
 export const createTabUiState = () => ({
     search: createSearch(),
+    collectionOnly: false,
     isCollapseUnitsTypes: {...isCollapseUnitsTypes}
 })
 

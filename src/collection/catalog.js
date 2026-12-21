@@ -50,7 +50,7 @@ export function createCatalog(data) {
         units.push(unit)
         army?.units.push(unit)
     }
-    return {sections: sections.filter(section => section.units.length), byName, byId, units}
+    return {sections: sections.filter(section => section.units.length), byName, byId, units, bySheet: keyBy(units, 'sheet.id')}
 }
 
 export function unitSections(units) {

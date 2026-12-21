@@ -1,3 +1,4 @@
+import useCollectionFilter from '../collection/useCollectionFilter'
 import {t} from '../utilities/i18n'
 import React from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -27,6 +28,8 @@ const ChooseAttach = () => {
     const possible = leader && !size(targets)
         ? sortBy(compact(map(getPossibleAttachDatasheets(leader), id => find(dataBase.data.datasheet, ['id', id]))), 'name')
         : []
+
+    const collection = useCollectionFilter(possible)
 
     const handleChoose = (target) => () => {
         updateUnit(uid, {attachedToUid: target.uid})
@@ -61,7 +64,7 @@ const ChooseAttach = () => {
     const renderPossible = (datasheet) => <ListItem
         key={datasheet.id}
         title={datasheet.name}
-        subtitle={t('Will be added to the list')}
+        subtitle={collection.subtitle(datasheet, t('Will be added to the list'))}
         image={datasheet.rowImage}
         onClick={handleAddAndChoose(datasheet)}
     />
@@ -74,7 +77,8 @@ const ChooseAttach = () => {
                 {size(possible)
                     ? <>
                         <SectionTitle>{t('Can lead')}</SectionTitle>
-                        <ListCard>{map(possible, renderPossible)}</ListCard>
+                        {collection.toggle}
+                        <ListCard>{map(collection.visible(possible), renderPossible)}</ListCard>
                     </>
                     : null
                 }

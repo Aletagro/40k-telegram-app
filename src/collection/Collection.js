@@ -95,7 +95,10 @@ function ArmyCards({sections, rows, home, open}) {
     const cards = sections.map(army => ({...army, ...overview(army.units, rows, army)}))
     const card = army => <ImageCard key={army.id} title={army.name} image={army.image}
         subtitle={army.owned ? army.owned + ' ' + t('Models') + ' · ≈ ' + army.points + ' ' + t('pts') : null}
-        badge={army.complete ? '✦' : null} onClick={() => open(army.name, home ? 'mine' : 'army', army.id)}/>
+        badge={army.complete ? <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor" style={{display: 'block'}} aria-label={t('Model range') + ' 100%'}>
+            <path d="M6 4Q7.5 8.5 12 10Q7.5 11.5 6 16Q4.5 11.5 0 10Q4.5 8.5 6 4Z"/>
+        </svg> : null}
+        onClick={() => open(army.name, home ? 'mine' : 'army', army.id)}/>
     if (home) return sortBy(cards.filter(army => army.owned), 'name').map(card)
     return Object.entries(groupBy(cards, 'group')).map(([group, armies]) =>
         <Group title={t(group)} key={group}>{armies.map(card)}</Group>)

@@ -5,6 +5,7 @@ import {roster} from '../utilities/appState'
 import UnitRow from './UnitRow'
 import {getRosterIssues, getAlliedUsage, canBeWarlord} from '../utilities/rosterValidation'
 import ImageCard from '../components/ImageCard'
+import CollectionCheck from '../collection/CollectionCheck'
 import ListStatus from './ListStatus'
 import Button from '../components/Button'
 import useSaveList from './useSaveList'
@@ -168,6 +169,7 @@ const Builder = () => {
             </div>
         </div>
         <ListStatus issues={issues} expanded={showIssues} onToggle={() => setShowIssues(value => !value)} statusRef={statusRef} getAction={getIssueAction} />
+        {!!roster.units.length && <CollectionCheck roster={roster} />}
         {size(detachments)
             ? <>
                 {map(chosenDetachments, detachment => <ImageCard
