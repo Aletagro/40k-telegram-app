@@ -1,0 +1,34 @@
+.page, .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+    color: var(--text);
+}
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+}
+.panel h3, .panel summary {
+    color: var(--gold-light);
+    font: 20px 'Minion Pro Bold';
+}
+.panel label { color: var(--muted); }
+.panel input, .panel textarea, .preview {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font: 16px/1.35 'Minion Pro Regular';
+    resize: vertical;
+}
+.panel :focus-visible { outline: 2px solid var(--gold); }
+.counter { text-align: right; color: var(--muted); font-size: 14px; margin-top: -8px; }
+.counter[data-over=true] { color: #e06c5c; }
+.preview { white-space: pre-wrap; overflow-wrap: anywhere; overflow-y: auto; max-height: 40vh; flex-shrink: 0; }

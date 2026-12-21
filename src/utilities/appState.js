@@ -12,6 +12,8 @@ export const main = {
     showSaveListModal: false
 }
 
+export const isOwner = () => main.tgId ? main.tgId === Constants.myTgId : Number(main.vkId) === Constants.myVkId
+
 // Текущий ростер. Структура описана в utilities/rosterModel.js, сбрасывается через resetRoster()
 export const roster = {
     name: '',

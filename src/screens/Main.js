@@ -5,7 +5,7 @@ import HeaderImage from '../components/HeaderImage'
 import SupportCard from '../components/SupportCard'
 import LanguageSelect from '../components/LanguageSelect'
 import {canLinkAccounts} from '../utilities/linkAccounts'
-import {main} from '../utilities/appState'
+import {main, isOwner} from '../utilities/appState'
 import {fetchUser as getUser, registerUser} from '../utilities/api'
 import spaceMarine from '../images/spaceMarine.jpeg'
 
@@ -67,6 +67,7 @@ const Main = () => {
                 <Tile compact title={t('Combat Patrol')} text={t('Ready-made boxed armies')} navigateTo='combatPatrol' />
                 {main.user?.id ? <Tile compact title={t('Profile')} text={t('User information')} navigateTo='profile' /> : null}
                 {canLinkAccounts() ? <Tile compact title={t('Link Accounts')} text={t('Telegram and VK in one account')} navigateTo='linkAccounts' /> : null}
+                {isOwner() && <Tile compact wide title='Developer Menu' navigateTo='developer' />}
             </div>
             <LanguageSelect />
             <SupportCard />
