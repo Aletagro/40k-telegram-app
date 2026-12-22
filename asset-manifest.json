@@ -1,10 +1,11 @@
 {
   "files": {
     "main.css": "/40k-telegram-app/static/css/main.1f533c8a.css",
-    "main.js": "/40k-telegram-app/static/js/main.1640b866.js",
-    "static/css/309.8ca654ad.chunk.css": "/40k-telegram-app/static/css/309.8ca654ad.chunk.css",
-    "static/js/309.871f6df2.chunk.js": "/40k-telegram-app/static/js/309.871f6df2.chunk.js",
-    "static/js/704.78f9f485.chunk.js": "/40k-telegram-app/static/js/704.78f9f485.chunk.js",
+    "main.js": "/40k-telegram-app/static/js/main.c1e9ca96.js",
+    "static/css/608.cc2bd1d7.chunk.css": "/40k-telegram-app/static/css/608.cc2bd1d7.chunk.css",
+    "static/js/608.271615e4.chunk.js": "/40k-telegram-app/static/js/608.271615e4.chunk.js",
+    "static/js/239.363af52f.chunk.js": "/40k-telegram-app/static/js/239.363af52f.chunk.js",
+    "static/js/952.efba775c.chunk.js": "/40k-telegram-app/static/js/952.efba775c.chunk.js",
     "static/media/placeholder.png": "/40k-telegram-app/static/media/placeholder.816f67bc014b91894c3e.png",
     "static/media/malekith.png": "/40k-telegram-app/static/media/malekith.6e0b07f7d78ebe386dc6.png",
     "static/media/MinionPro-Bold.woff": "/40k-telegram-app/static/media/MinionPro-Bold.e73f42dae2e6ae675375.woff",
@@ -20,13 +21,14 @@
     "index.html": "/40k-telegram-app/index.html",
     "static/media/weaponChoice.svg": "/40k-telegram-app/static/media/weaponChoice.e063d90eebe6fe8445bdd3d065d1d1cb.svg",
     "main.1f533c8a.css.map": "/40k-telegram-app/static/css/main.1f533c8a.css.map",
-    "main.1640b866.js.map": "/40k-telegram-app/static/js/main.1640b866.js.map",
-    "309.8ca654ad.chunk.css.map": "/40k-telegram-app/static/css/309.8ca654ad.chunk.css.map",
-    "309.871f6df2.chunk.js.map": "/40k-telegram-app/static/js/309.871f6df2.chunk.js.map",
-    "704.78f9f485.chunk.js.map": "/40k-telegram-app/static/js/704.78f9f485.chunk.js.map"
+    "main.c1e9ca96.js.map": "/40k-telegram-app/static/js/main.c1e9ca96.js.map",
+    "608.cc2bd1d7.chunk.css.map": "/40k-telegram-app/static/css/608.cc2bd1d7.chunk.css.map",
+    "608.271615e4.chunk.js.map": "/40k-telegram-app/static/js/608.271615e4.chunk.js.map",
+    "239.363af52f.chunk.js.map": "/40k-telegram-app/static/js/239.363af52f.chunk.js.map",
+    "952.efba775c.chunk.js.map": "/40k-telegram-app/static/js/952.efba775c.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.1f533c8a.css",
-    "static/js/main.1640b866.js"
+    "static/js/main.c1e9ca96.js"
   ]
 }
