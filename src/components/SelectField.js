@@ -1,6 +1,6 @@
 import React, {useId} from 'react'
 import Select from '@mui/joy/Select'
-import Option from '@mui/joy/Option'
+import Option, {optionClasses} from '@mui/joy/Option'
 import map from 'lodash/map'
 import Styles from './styles/SelectField.module.css'
 
@@ -55,7 +55,7 @@ const optionSx = {
     backgroundColor: 'transparent',
     borderRadius: '8px',
     fontSize: '16px',
-    '&&:hover, &&:active, &&.Mui-highlighted': {
+    [`&&:hover, &&:active, &&.${optionClasses.highlighted}`]: {
         backgroundColor: 'var(--card-active)',
         color: 'var(--text)'
     },

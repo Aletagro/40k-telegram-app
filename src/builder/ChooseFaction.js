@@ -5,7 +5,7 @@ import {roster, navigationState} from '../utilities/appState'
 import {resetRoster} from '../utilities/rosterModel'
 import ImageCard from '../components/ImageCard'
 import {SectionTitle} from '../components/ListCard'
-import {getFactionLabel} from '../utilities/utils'
+import {getFactionLabel, getFactionDetachments} from '../utilities/utils'
 
 import map from 'lodash/map'
 import find from 'lodash/find'
@@ -13,7 +13,7 @@ import find from 'lodash/find'
 const dataBase = require('../utilities/db')
 
 const ChooseFaction = () => {
-    const {grandFaction} = useLocation().state
+    const {grandFaction, generator} = useLocation().state
 
     const handleClick = ({faction}) => {
         // та же армия - продолжаем прошлый список, другая - начинаем заново
@@ -27,15 +27,16 @@ const ChooseFaction = () => {
     }
 
     const renderCard = (faction) => {
+        if (generator && !getFactionDetachments(faction.id).length) return null
         // в Constants у армии только имя и id, картинка лежит в базе
         const image = find(dataBase.data.faction_keyword, ['id', faction.id])?.armySelectionImage
         return <ImageCard
             key={faction.id}
             title={getFactionLabel(faction.id, faction.name)}
             image={image}
-            navigateTo='builder'
-            state={{faction}}
-            onClick={handleClick}
+            navigateTo={generator ? 'generator' : 'builder'}
+            state={generator ? {faction, grandFaction: grandFaction.name, title: t('Army Generator')} : {faction}}
+            onClick={generator ? undefined : handleClick}
         />
     }
 

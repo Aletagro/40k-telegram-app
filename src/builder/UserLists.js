@@ -1,3 +1,4 @@
+import GeneratedBadge from '../generator/GeneratedBadge'
 import {t} from '../utilities/i18n'
 import React, {useEffect, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -84,6 +85,7 @@ const UserLists = () => {
                 <span className={Styles.textContainer}>
                     <span className={Styles.text}>{list.name}</span>
                     <span className={Styles.armyText}>{army?.name || list.faction}</span>
+                    <GeneratedBadge list={list}/>
                 </span>
             </button>
         </div>
@@ -102,6 +104,7 @@ const UserLists = () => {
 
     return <div id='column' className='Chapter'>
         <Button className={Styles.newRosterButton} onClick={handleNew}>{t('New List')}</Button>
+        <Button className={Styles.newRosterButton} type='secondary' onClick={() => navigate('/chooseGrandFaction', {state: {generator: true, title: t('Army Generator')}})}>{t('Army Generator')}</Button>
         <Button className={Styles.newRosterButton} type='secondary' onClick={handlePaste}>{t('Paste List')}</Button>
         {renderLimitNote()}
         <div className={Styles.buttonContainer}>{map(lists, renderList)}</div>

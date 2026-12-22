@@ -1,3 +1,4 @@
+import GeneratedBadge from '../generator/GeneratedBadge'
 import {t} from '../utilities/i18n'
 import React, {useCallback, useEffect, useMemo, useReducer, useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -5,6 +6,7 @@ import {lists, main, roster, navigationState} from '../utilities/appState'
 import {fetchRosters} from '../utilities/api'
 import {hydrateRoster} from '../utilities/rosterModel'
 import {notifyHydrateReport} from './hydrateNotice'
+import RosterSections from './RosterSections'
 import {getExportModel} from './Export'
 import Constants from '../Constants'
 import Button from '../components/Button'
@@ -14,9 +16,6 @@ import map from 'lodash/map'
 import find from 'lodash/find'
 import size from 'lodash/size'
 import compact from 'lodash/compact'
-import filter from 'lodash/filter'
-import some from 'lodash/some'
-import includes from 'lodash/includes'
 import flatMap from 'lodash/flatMap'
 
 import Styles from './styles/CommunityLists.module.css'
@@ -34,40 +33,12 @@ const parseJson = (value, fallback) => {
     }
 }
 
-// Состав списка текстом по разделам, как в экспорте, но без снаряжения. Модель экспорта строится по общему roster,
-// поэтому список временно загружается в него, а затем roster возвращается как был
+// Временно загружаем сохранённый список для экспорта.
 const getListSections = (list) => {
     const snapshot = {...roster}
     try {
         hydrateRoster(list)
-        return map(getExportModel().sections, section => ({
-            title: section.title,
-            groups: map(section.groups, group => {
-                // В группе присоединённых отрядов: лидеры ведут отряд (Bodyguard), а у него перечисляются лидеры
-                const isRole = (unit, role) => some(unit.lines, line => line.text.startsWith(`Attached as: ${role}`))
-                const bodyguard = find(group.units, unit => isRole(unit, 'Bodyguard'))
-                const leaders = filter(group.units, unit => bodyguard && unit !== bodyguard && some(unit.lines, line => line.text.startsWith('Attached as:')))
-                return {
-                    title: group.title,
-                    units: map(group.units, unit => {
-                        const rest = filter(unit.lines, line => !line.text.startsWith('Attached as:'))
-                        const attach = unit === bodyguard
-                            ? [`${t('Led by')}: ${map(leaders, 'name').join(', ')}`]
-                            : (bodyguard && includes(leaders, unit) ? [`${t('Leads')}: ${bodyguard.name}`] : [])
-                        return {
-                            name: unit.name,
-                            points: unit.points,
-                            lines: [
-                                ...map(attach, text => ({text})),
-                                ...filter(rest, line => line.text === 'Warlord'),
-                                ...filter(rest, line => line.text.startsWith('Enhancements:')),
-                                ...filter(rest, line => line.text !== 'Warlord' && !line.text.startsWith('Enhancements:'))
-                            ]
-                        }
-                    })
-                }
-            })
-        }))
+        return getExportModel().sections
     } catch (error) {
         return []
     } finally {
@@ -75,19 +46,6 @@ const getListSections = (list) => {
         Object.assign(roster, snapshot)
     }
 }
-
-const renderUnit = (unit, index) => <span key={index} className={Styles.unitRow}>
-    <span className={Styles.unitName}>{unit.name}{map(unit.lines, (line, lineIndex) => <span key={lineIndex} className={`${Styles.unitTags} ${line.sub ? Styles.unitSub : ''}`}>{line.text}</span>)}</span>
-    <span className={Styles.unitPoints}>{unit.points}</span>
-</span>
-
-const renderSection = (section) => <span key={section.title} className={Styles.section}>
-    <span className={Styles.sectionTitle}>{section.title}</span>
-    {map(section.groups, (group, index) => <span key={index} className={Styles.group}>
-        {group.title ? <span className={Styles.groupLabel}>{group.title}</span> : null}
-        {map(group.units, renderUnit)}
-    </span>)}
-</span>
 
 // Плашка чужого списка: игрок, армия, детачменты, очки и состав
 const CommunityListCard = ({list, onClick}) => {
@@ -104,10 +62,11 @@ const CommunityListCard = ({list, onClick}) => {
             <span className={Styles.cardPoints}>{points ? `${points} / ` : ''}{list.points_limit} pts</span>
         </span>
         <span className={Styles.cardArmy}>{army?.name || list.faction}</span>
+        <GeneratedBadge list={list}/>
         {player ? <span className={Styles.cardRow}><b>{t('Player')}</b> {player}</span> : null}
         {size(detachments) ? <span className={Styles.cardRow}><b>{t('Detachments')}</b> {detachments.join(', ')}</span> : null}
         {forceDisposition ? <span className={Styles.cardRow}><b>{t('Force Disposition')}</b> {forceDisposition}</span> : null}
-        {size(sections) ? <span className={Styles.cardUnits}>{map(sections, renderSection)}</span> : null}
+        <RosterSections sections={sections}/>
     </button>
 }
 

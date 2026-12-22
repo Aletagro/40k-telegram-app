@@ -1,4 +1,5 @@
 import {t} from '../utilities/i18n'
+import {useLocation} from 'react-router-dom'
 import React from 'react'
 import Constants from '../Constants'
 import {roster} from '../utilities/appState'
@@ -9,6 +10,7 @@ import map from 'lodash/map'
 
 const ChooseGrandFaction = () => {
 
+    const generator = useLocation().state?.generator
     const handleClick = ({grandFaction}) => {
         roster.grandFaction = grandFaction.name
     }
@@ -19,8 +21,8 @@ const ChooseGrandFaction = () => {
         image={grandFaction.image}
         size='lg'
         navigateTo='chooseFaction'
-        state={{grandFaction}}
-        onClick={handleClick}
+        state={{grandFaction, generator}}
+        onClick={generator ? undefined : handleClick}
     />
 
     return <div id='column' className='Chapter'>

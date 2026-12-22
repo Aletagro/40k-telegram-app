@@ -66,7 +66,8 @@ const getUnitBlock = (unit, role) => {
         }
     })
     if (enhancement) lines.push({text: `Enhancements: ${enhancement.name}`})
-    return {name: datasheet?.name || '', points: getUnitTotalPoints(unit), lines}
+    return {uid: unit.uid, role, count: models.reduce((total, model) => total + model.count, 0),
+        name: datasheet?.name || '', points: getUnitTotalPoints(unit), lines}
 }
 
 // Название родительской армии как в официальном экспорте (Space Marines, а не Adeptus Astartes)

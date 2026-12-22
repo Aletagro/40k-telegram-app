@@ -25,6 +25,7 @@ import Rules from './screens/Rules'
 import Header from './components/Header'
 import TabShell from './navigation/TabShell'
 import useSwipeBack from './utilities/useSwipeBack'
+import Generator from './generator/Generator'
 import UserLists from './builder/UserLists'
 import ChooseGrandFaction from './builder/ChooseGrandFaction'
 import ChooseFaction from './builder/ChooseFaction'
@@ -142,6 +143,7 @@ function AppRoutes() {
       <Route path={'gameBattlefield'} element={<GameBattlefield />} />
       <Route path={'game'} element={<Game />} />
       <Route path={'userLists'} element={<UserLists />} />
+      <Route path={'generator'} element={<Generator />} />
       <Route path={'chooseGrandFaction'} element={<ChooseGrandFaction />} />
       <Route path={'chooseFaction'} element={<ChooseFaction />} />
       <Route path={'export'} element={<Export />} />

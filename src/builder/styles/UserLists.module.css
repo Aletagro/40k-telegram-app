@@ -15,7 +15,8 @@
   background-color: #0e0f11;
 }
 .button {
-  display: block;
+  display: grid;
+  align-items: end;
   position: relative;
   width: 100%;
   min-height: 110px;
@@ -28,16 +29,18 @@
   display: block;
   width: 100%;
   min-height: 110px;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+}
+.image, .textContainer {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 .textContainer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 28px 12px 10px;
+  padding: 42px 12px 10px;
   background: linear-gradient(to top, rgba(10, 8, 4, 0.92), rgba(10, 8, 4, 0));
 }
 .text {

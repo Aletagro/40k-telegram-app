@@ -75,6 +75,7 @@ const useSaveList = () => {
             return
         }
         roster.id = get(response, 'roster_id', roster.id)
+        roster.note = data.note
         roster.name = name
         roster.isPublic = isPublic
         setIsOpen(false)

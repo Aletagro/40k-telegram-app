@@ -1,3 +1,4 @@
+import {rosterNote} from '../generator/origin'
 import {roster} from './appState'
 import {getUnitWargearPoints} from './wargearModel'
 import {getMiniaturesUnitType, getDetachmentUnitType, getUnitsSortesByType, getCodexInfo, getParentCodexId} from './utils'
@@ -183,7 +184,7 @@ export const serializeRoster = ({userId, name = roster.name, isPublic = roster.i
     })),
     points: JSON.stringify({all: getRosterPoints()}),
     is_public: isPublic,
-    note: roster.note || '',
+    note: rosterNote(roster),
     user_id: userId
 })
 

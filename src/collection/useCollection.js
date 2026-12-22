@@ -1,12 +1,9 @@
 import {useMemo, useSyncExternalStore} from 'react'
-import {createCatalog} from './catalog'
+import {getCatalog} from './catalog'
 import {collectionSnapshot, parseCollection, subscribeCollection} from './storage'
 
-const db = require('../utilities/db')
-let catalog
-
 export default function useCollection() {
-    if (!catalog) catalog = createCatalog(db.data)
+    const catalog = getCatalog()
     const raw = useSyncExternalStore(subscribeCollection, collectionSnapshot)
     const rows = useMemo(() => {
         try {
@@ -14,6 +11,6 @@ export default function useCollection() {
         } catch {
             return null
         }
-    }, [raw])
+    }, [raw, catalog])
     return {catalog, rows}
 }

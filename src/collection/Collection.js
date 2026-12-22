@@ -2,6 +2,7 @@ import React, {useLayoutEffect, useMemo, useState} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
 import {groupBy, sortBy} from 'lodash'
 import {useTab} from '../navigation/TabContext'
+import {getFactionDetachments} from '../utilities/utils'
 import {t} from '../utilities/i18n'
 import CollapseSection from '../components/CollapseSection'
 import Button from '../components/Button'
@@ -237,6 +238,10 @@ function CollectionScreen({catalog, rows}) {
         {(!mode || mode === 'mine') && <>
             <Summary stats={stats} open={open} armyId={id}/>
             {!stats.complete && <Button onClick={addMiniatures}>{t('Add miniatures')}</Button>}
+            {army && stats.owned > 0 && getFactionDetachments(army.id).length > 0 &&
+                <Button type="secondary" onClick={() => navigate('/generator', {state: {
+                    title: t('Army Generator'), faction: {id: army.id, name: army.name}, grandFaction: army.group, field: 'owned'
+                }})}>{t('Generate army list')}</Button>}
         </>}
         {!mode && !stats.owned && <p className={styles.empty}>{t('Your collection is empty')}</p>}
         {browse && <ArmyCards sections={catalog.sections} rows={rows} home={!mode} open={open}/>}

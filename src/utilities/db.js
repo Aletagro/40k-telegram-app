@@ -66,7 +66,7 @@ const localize = (data, language) => {
       Object.assign(row, en)
       // Логика приложения опирается на английские названия (Character, Battleline ...), поэтому они сохраняются отдельно,
       // а name и commonName показывают выбранный язык
-      if (table === 'datasheet_rule' && en.name === 'Leader') row.rulesEn = en.rules
+      if (table === 'datasheet_rule' && /^(Leader|Transport)$/i.test(en.name)) row.rulesEn = en.rules
       if (table === 'rule_container') row.titleEn = en.title
       if (en.name !== undefined) row.nameEn = en.name
       if (en.commonName !== undefined) row.commonNameEn = en.commonName

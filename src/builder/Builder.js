@@ -1,6 +1,8 @@
+import GeneratedBadge from '../generator/GeneratedBadge'
 import {t} from '../utilities/i18n'
 import React, {useReducer, useMemo} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
+import {getAlliedFactions} from '../utilities/allies'
 import {roster} from '../utilities/appState'
 import UnitRow from './UnitRow'
 import {getRosterIssues, getAlliedUsage, canBeWarlord} from '../utilities/rosterValidation'
@@ -44,10 +46,7 @@ const Builder = () => {
     const detachmentKey = (roster.detachmentIds || []).join(',')
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const unitsTypes = useMemo(() => getUnitsSortesByType(faction, codexInfo, roster.detachmentIds, parentCodexId), [faction, codexInfo, detachmentKey, parentCodexId])
-    let alliedFactionIds = filter(dataBase.data.faction_keyword_allied_faction, ['factionKeywordId', faction.id])
-    if (size(alliedFactionIds)) {
-        alliedFactionIds = filter(alliedFactionIds, item => !find(dataBase.data.allied_faction_required_detachment, ['alliedFactionId', item.alliedFactionId]))
-    }
+    const alliedFactionIds = getAlliedFactions(faction.id)
 
     const points = getRosterPoints()
     const isOver = points > roster.pointsLimit
@@ -155,6 +154,7 @@ const Builder = () => {
                 <button type='button' className={Styles.infoButton} onClick={handleArmyRules} aria-label={t('Army rules')}>i</button>
             </div>
             <span className={Styles.muted}>{roster.grandFaction}</span>
+            <GeneratedBadge list={roster}/>
             <div className={Styles.pointsRow}>
                 <span className={`${Styles.points} ${isOver ? Styles.over : ''}`}>{points} / {roster.pointsLimit} pts</span>
             </div>
@@ -170,6 +170,10 @@ const Builder = () => {
         </div>
         <ListStatus issues={issues} expanded={showIssues} onToggle={() => setShowIssues(value => !value)} statusRef={statusRef} getAction={getIssueAction} />
         {!!roster.units.length && <CollectionCheck roster={roster} />}
+        {points < roster.pointsLimit && detachments.length > 0 && <Button type='secondary' className={Styles.fullButton}
+            onClick={() => navigate('/generator', {state: {title: t('Complete my army'), complete: true, faction}})}>
+            {t('Complete my army')}
+        </Button>}
         {size(detachments)
             ? <>
                 {map(chosenDetachments, detachment => <ImageCard

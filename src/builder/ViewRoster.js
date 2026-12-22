@@ -1,3 +1,4 @@
+import GeneratedBadge from '../generator/GeneratedBadge'
 import {t} from '../utilities/i18n'
 import React, {useEffect, useState} from 'react'
 import {useLocation, useNavigate} from 'react-router-dom'
@@ -89,6 +90,7 @@ const ViewRoster = () => {
                 <button type='button' className={Styles.infoButton} onClick={handleArmyRules} aria-label={t('Army rules')}>i</button>
             </div>
             <span className={Styles.muted}>{roster.grandFaction}</span>
+            <GeneratedBadge list={roster}/>
             <div className={Styles.pointsRow}>
                 <span className={Styles.points}>{points} / {roster.pointsLimit} pts</span>
             </div>

@@ -2,6 +2,9 @@ import {main} from '../utilities/appState'
 import {collectionSnapshot, saveCollection, serialize, storeCollection} from './storage'
 import {flushCollection, syncCollection, watchCollectionExit} from './sync'
 
+const db = require('../utilities/db')
+db.setDatabase(require('../dataBase.json'))
+
 function sentCollection(body) {
     const {collections} = JSON.parse(body)
     expect(typeof collections).toBe('string')
@@ -12,7 +15,7 @@ const originalFetch = global.fetch
 const rows = {hero: {id: 'hero', name: 'Hero', owned: 3, assembled: 2, painted: 1, wishlist: 0}}
 const compactHero = {id: 'hero', name: 'Hero', o: 3, a: 2, p: 1}
 const snapshot = () => JSON.parse(collectionSnapshot())
-const remote = (version, day = 1) => JSON.parse(serialize(rows, version, '2026-01-0' + day + 'T00:00:00Z'))
+const remote = (version, day = 1) => ({...JSON.parse(serialize(rows, version, '2026-01-0' + day + 'T00:00:00Z')), totalPoints: 0})
 let id = 0
 beforeEach(() => {
     localStorage.clear()
@@ -50,7 +53,7 @@ test('downloads once on a new device, coalesces edits and sends only on hide', a
     expect(pathname).toBe('/users/collections')
     expect([...searchParams]).toEqual([['id', String(id)]])
     expect(options).toMatchObject({method: 'PUT', keepalive: true, headers: {'Content-Type': 'application/json'}})
-    expect(sentCollection(options.body)).toStrictEqual({...snapshot(), models: [compactHero]})
+    expect(sentCollection(options.body)).toStrictEqual({...snapshot(), totalPoints: 0, models: [compactHero]})
     saveCollection({})
     await flushCollection()
     expect(snapshot()).toMatchObject({version: 5, models: []})
@@ -179,7 +182,7 @@ test('422 stops resending the same collection on hide but permits the next edit'
     saveCollection({})
     await flushCollection()
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(sentCollection(fetch.mock.calls[1][1].body)).toEqual(snapshot())
+    expect(sentCollection(fetch.mock.calls[1][1].body)).toEqual({...snapshot(), totalPoints: 0})
 })
 
 test('only a valid server copy restores unreadable local storage', async () => {
@@ -192,4 +195,21 @@ test('only a valid server copy restores unreadable local storage', async () => {
     expect(snapshot()).toEqual(remote(3))
     await flushCollection()
     expect(fetch).not.toHaveBeenCalled()
+})
+
+test('backfills estimated points for owned models only, keeping the original revision', async () => {
+    const {getCatalog} = require('./catalog')
+    const unit = getCatalog().units.find(u => u.name === 'Intercessor Squad')
+    const {id: modelId, name} = unit.members[0]
+    main.user.collections_40k = {version: 7, updatedAt: remote(7).updatedAt,
+        models: [{id: modelId, name, o: unit.size, w: 10}]}
+    await syncCollection(main.user)
+    await flushCollection()
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(sentCollection(fetch.mock.calls[0][1].body)).toMatchObject({
+        totalPoints: unit.points, version: 7, updatedAt: remote(7).updatedAt
+    })
+    saveCollection({})
+    await flushCollection()
+    expect(sentCollection(fetch.mock.calls[1][1].body).totalPoints).toBe(0)
 })

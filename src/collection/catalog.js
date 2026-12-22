@@ -82,3 +82,15 @@ export function armyPoints(units, rows) {
     }
     return Math.round(points)
 }
+
+const db = require('../utilities/db')
+let cachedCatalog
+let source
+
+export function getCatalog() {
+    if (!cachedCatalog || source !== db.data.datasheet) {
+        cachedCatalog = createCatalog(db.data)
+        source = db.data.datasheet
+    }
+    return cachedCatalog
+}

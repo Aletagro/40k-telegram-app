@@ -52,7 +52,7 @@ const getDatasheetKeywords = (datasheetId) => {
 
 // --- Warlord ---
 
-const getMandatoryWarlordMiniatureIds = () => {
+export const getMandatoryWarlordMiniatureIds = () => {
     const faction = find(dataBase.data.faction_keyword, ['id', roster.factionId])
     const fromDetachment = map(filter(dataBase.data.detachment_mandatory_warlord_miniature, item => detachmentIds().includes(item.detachmentId)), 'miniatureId')
     return uniq([...(faction?.mandatoryWarlordId ? [faction.mandatoryWarlordId] : []), ...fromDetachment])
@@ -229,7 +229,7 @@ const getBodyguardIssues = () => {
 }
 
 // Отряд с присоединёнными лидерами - один юнит: у него не может быть двух энхансментов, а Upgrade тоже энхансмент (FAQ)
-const getAttachedEnhancementIssues = () => {
+export const getAttachedEnhancementIssues = () => {
     const issues = []
     const byTarget = groupBy(filter(roster.units, 'attachedToUid'), 'attachedToUid')
     forEach(byTarget, (leaders, targetUid) => {
@@ -244,16 +244,19 @@ const getAttachedEnhancementIssues = () => {
 }
 
 // Поддержка (support) обязательно присоединяется к отряду (Muster Armies). Поддержкой считается юнит, у которого действующие группы присоединения только вида support
-const getSupportIssues = (unit) => {
-    if (unit.attachedToUid) return []
+export const requiresAttachment = (unit) => {
     const groups = getLeaderGroups(unit.datasheetId, unit)
-    if (!groups.length || some(groups, group => (group.bodyguardType || 'leader') !== 'support')) return []
+    return groups.length > 0 && groups.every(group => group.bodyguardType === 'support')
+}
+
+const getSupportIssues = (unit) => {
+    if (unit.attachedToUid || !requiresAttachment(unit)) return []
     return [{uid: unit.uid, message: t('{{name}}: a support unit must be attached to a unit', {name: getName(unit.datasheetId)})}]
 }
 
 // --- Энхансменты ---
 
-const getEnhancementIssues = (unit) => {
+export const getEnhancementIssues = (unit) => {
     if (!unit.enhancementId) return []
     const enhancement = find(dataBase.data.enhancement, ['id', unit.enhancementId])
     if (!enhancement) return []
@@ -295,7 +298,7 @@ const getEnhancementIssues = (unit) => {
     return issues
 }
 
-const getEnhancementRosterIssues = () => {
+export const getEnhancementRosterIssues = () => {
     const issues = []
     const withEnhancement = filter(roster.units, 'enhancementId')
     let count = 0
@@ -375,7 +378,7 @@ const getKeywordSlotCount = (units, limit) => {
     return Math.max(0, withKeyword.length - free)
 }
 
-const getAlliedIssues = () => {
+export const getAlliedIssues = () => {
     const issues = []
     const allied = groupBy(filter(roster.units, unit => getUnitAlliedFactionId(unit)), getUnitAlliedFactionId)
     const warlordMiniatureIds = getWarlordMiniatureIds()
