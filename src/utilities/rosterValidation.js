@@ -287,7 +287,10 @@ export const getEnhancementIssues = (unit) => {
         if (missing) add(t('requires {{item}}', {item: find(dataBase.data.wargear_item, ['id', missing])?.name}))
     }
 
-    const groups = filter(dataBase.data.enhancement_bodyguard_group, ['enhancementId', enhancement.id])
+    // Support groups (Murdermind) extend the bearer's normal attachment options.
+    // getLeaderGroups and the attachment checks already validate the combined list.
+    const groups = filter(dataBase.data.enhancement_bodyguard_group, group =>
+        group.enhancementId === enhancement.id && group.bodyguardType !== 'support')
     if (groups.length) {
         const target = find(roster.units, ['uid', unit.attachedToUid])
         const allowed = uniq(groups.flatMap(group => map(filter(dataBase.data.enhancement_bodyguard_group_datasheet, ['enhancementBodyguardGroupId', group.id]), 'datasheetId')))

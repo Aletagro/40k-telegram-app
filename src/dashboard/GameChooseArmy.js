@@ -8,7 +8,7 @@ import ImageCard from '../components/ImageCard'
 import {gameDraft, main} from '../utilities/appState'
 import {fetchRostersByUser, fetchRoster} from '../utilities/api'
 import {getCombatPatrols} from '../utilities/utils'
-import {getForceDispositionOptions, getUsedDetachmentPoints} from '../utilities/rosterModel'
+import {getDetachmentPoints, getForceDispositionOptions, getUsedDetachmentPoints} from '../utilities/rosterModel'
 import {listToArmy} from './gameSetup'
 import {decodeRosterCode} from '../utilities/rosterCode'
 import {MODE_COMBAT_PATROL} from './missionData'
@@ -130,7 +130,7 @@ const GameChooseArmy = () => {
     const detachments = compact(map(manual.detachmentIds, id => find(dataBase.data.detachment, ['id', id])))
     const chosenDisposition = find(dispositions, ['id', dispositionId])
     const dpLimit = battleSize?.detachmentPointsLimit || 0
-    const usedDp = getUsedDetachmentPoints(manual.detachmentIds)
+    const usedDp = getUsedDetachmentPoints(manual.detachmentIds, dpLimit)
     const openDetachments = () => navigate('/gameChooseDetachments', {state: {title: t('Detachments'), index}})
     const needsDisposition = dispositions.length > 1 && !manual.dispositionId
 
@@ -156,7 +156,7 @@ const GameChooseArmy = () => {
                 key={detachment.id}
                 title={detachment.name}
                 image={detachment.bannerImage || detachment.rowImage}
-                badge={detachment.detachmentPointsCost ? `${detachment.detachmentPointsCost} DP` : undefined}
+                badge={detachment.detachmentPointsCost ? `${getDetachmentPoints(detachment.id, dpLimit)} DP` : undefined}
                 onClick={openDetachments}
                 onAction={() => navigate('/detachment', {state: {title: detachment.name, detachment}})}
             />)}

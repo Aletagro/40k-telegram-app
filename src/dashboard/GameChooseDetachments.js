@@ -30,7 +30,7 @@ const GameChooseDetachments = () => {
 
     const battleSize = find(dataBase.data.battle_size, ['id', manual.battleSizeId])
     const limit = battleSize?.detachmentPointsLimit || 0
-    const used = getUsedDetachmentPoints(manual.detachmentIds)
+    const used = getUsedDetachmentPoints(manual.detachmentIds, limit)
     const detachments = sortBy(filter(map(filter(dataBase.data.detachment_faction_keyword, ['factionKeywordId', manual.factionId]), link => find(dataBase.data.detachment, ['id', link.detachmentId])), item => item && !item.isCombatPatrol), 'name')
 
     const apply = (ids) => {
@@ -47,7 +47,7 @@ const GameChooseDetachments = () => {
         const conflict = getDetachmentKeywordConflict(detachment.id, manual.detachmentIds)
         if (conflict) {
             toast.warn(t('A detachment with the "{{keyword}}" keyword is already chosen: {{name}}', {keyword: conflict.keyword, name: conflict.detachment.name}), Constants.toastParams)
-        } else if (used + getDetachmentPoints(detachment.id) > limit) {
+        } else if (used + getDetachmentPoints(detachment.id, limit) > limit) {
             toast.warn(t('Not enough detachment points: {{count}} DP left', {count: limit - used}), Constants.toastParams)
         } else {
             apply([...manual.detachmentIds, detachment.id])
@@ -61,7 +61,7 @@ const GameChooseDetachments = () => {
         </div>
         {map(detachments, detachment => {
             const isSelected = includes(manual.detachmentIds, detachment.id)
-            const cost = getDetachmentPoints(detachment.id)
+            const cost = getDetachmentPoints(detachment.id, limit)
             return <ImageCard
                 key={detachment.id}
                 title={detachment.name}

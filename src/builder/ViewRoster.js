@@ -8,7 +8,7 @@ import UnitRow from './UnitRow'
 import ImageCard from '../components/ImageCard'
 import CollapseSection from '../components/CollapseSection'
 import {getUnitsSortesByType, getCodexInfo, getParentCodexId, getFactionLabel} from '../utilities/utils'
-import {getRosterPoints, hydrateRoster, getDatasheetType, getUnitTotalPoints} from '../utilities/rosterModel'
+import {getDetachmentPoints, getRosterPoints, hydrateRoster, getDatasheetType, getUnitTotalPoints} from '../utilities/rosterModel'
 
 import map from 'lodash/map'
 import size from 'lodash/size'
@@ -99,7 +99,7 @@ const ViewRoster = () => {
             key={detachment.id}
             title={detachment.name}
             image={detachment.bannerImage || detachment.rowImage}
-            badge={detachment.detachmentPointsCost ? `${detachment.detachmentPointsCost} DP` : undefined}
+            badge={detachment.detachmentPointsCost ? `${getDetachmentPoints(detachment.id)} DP` : undefined}
             onClick={() => navigate('/detachment', {state: {title: detachment.name, detachment}})}
         />)}
         {forceDisposition

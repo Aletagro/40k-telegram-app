@@ -13,7 +13,7 @@ import Button from '../components/Button'
 import useSaveList from './useSaveList'
 import CollapseSection from '../components/CollapseSection'
 import {getFactionDetachments, getUnitsSortesByType, getCodexInfo, getParentCodexId, getFactionLabel} from '../utilities/utils'
-import {getRosterPoints, setBattleSize, getDatasheetType, getUnitTotalPoints, getUsedDetachmentPoints, getDetachmentPointsLimit, getForceDispositionOptions} from '../utilities/rosterModel'
+import {getDetachmentPoints, getRosterPoints, setBattleSize, getDatasheetType, getUnitTotalPoints, getUsedDetachmentPoints, getDetachmentPointsLimit, getForceDispositionOptions} from '../utilities/rosterModel'
 
 import map from 'lodash/map'
 import size from 'lodash/size'
@@ -180,7 +180,7 @@ const Builder = () => {
                     key={detachment.id}
                     title={detachment.name}
                     image={detachment.bannerImage || detachment.rowImage}
-                    badge={detachment.detachmentPointsCost ? `${detachment.detachmentPointsCost} DP` : undefined}
+                    badge={detachment.detachmentPointsCost ? `${getDetachmentPoints(detachment.id)} DP` : undefined}
                     onClick={handleChooseDetachment}
                     onAction={handleDetachmentInfo(detachment)}
                 />)}

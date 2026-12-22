@@ -25,14 +25,14 @@ export function alliedSheets(factionId, ids = []) {
 
 export function canCombine(ids, next, dp) {
     return !ids.includes(next) && !getDetachmentKeywordConflict(next, ids)
-        && getUsedDetachmentPoints([...ids, next]) <= dp
+        && getUsedDetachmentPoints([...ids, next], dp) <= dp
 }
 
 export function detachmentPlans(factionId, ids, dp, wanted) {
     const available = getFactionDetachments(factionId).map(d => d.id)
     if (ids.length) {
         return ids.every(id => available.includes(id) && !getDetachmentKeywordConflict(id, ids))
-            && getUsedDetachmentPoints(ids) <= dp ? [ids] : []
+            && getUsedDetachmentPoints(ids, dp) <= dp ? [ids] : []
     }
     // Try one compatible combination per starting detachment, with singles as fallbacks.
     const plans = new Map()
@@ -40,7 +40,7 @@ export function detachmentPlans(factionId, ids, dp, wanted) {
     for (const id of choices) {
         const combo = [id]
         for (const next of shuffle(choices)) {
-            if (getUsedDetachmentPoints(combo) >= dp) break
+            if (getUsedDetachmentPoints(combo, dp) >= dp) break
             if (canCombine(combo, next, dp)) combo.push(next)
         }
         plans.set(combo.slice().sort().join(), combo)
@@ -50,7 +50,7 @@ export function detachmentPlans(factionId, ids, dp, wanted) {
     const preferred = db.data.allied_faction_required_detachment.filter(link =>
         db.data.allied_faction_datasheet.some(row => row.alliedFactionId === link.alliedFactionId && wanted.has(row.datasheetId)))
     return sortBy([...plans.values()].filter(plan => !excluded.some(link => plan.includes(link.detachmentId))),
-        plan => !preferred.some(link => plan.includes(link.detachmentId)), plan => -getUsedDetachmentPoints(plan))
+        plan => !preferred.some(link => plan.includes(link.detachmentId)), plan => -getUsedDetachmentPoints(plan, dp))
 }
 
 // Try targets in order of squad size. A character with an enhancement may not join

@@ -295,3 +295,14 @@ test('generated style survives save, reorder and gear edits but tracks the squad
     roster.note = 'Player note'
     expect(serializeRoster().note).toBe('Player note')
 })
+
+test('1000 point generator accepts a 3 DP detachment independently of the open roster', async () => {
+    const large = getFactionDetachments(army.id).find(d => d.detachmentPointsCost === 3)
+    const {results} = await generate({...options, limit: 1000, detachmentIds: [large.id]})
+    expect(results?.length).toBeGreaterThan(0)
+    for (const {draft} of results) {
+        expect(draft.detachmentIds).toEqual([large.id])
+        Object.assign(roster, draft)
+        expect(getRosterIssues()).toEqual([])
+    }
+})

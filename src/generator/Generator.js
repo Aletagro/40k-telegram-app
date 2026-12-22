@@ -9,7 +9,7 @@ import useCollection from '../collection/useCollection'
 import CollectionCheck from '../collection/CollectionCheck'
 import ToggleRow from '../components/ToggleRow'
 import CollapseSection from '../components/CollapseSection'
-import {getUsedDetachmentPoints, getForceDispositionOptions} from '../utilities/rosterModel'
+import {getDetachmentPoints, getUsedDetachmentPoints, getForceDispositionOptions} from '../utilities/rosterModel'
 import {canCombine, alliedSheets} from './planning'
 import Button from '../components/Button'
 import SelectField from '../components/SelectField'
@@ -134,7 +134,7 @@ export default function Generator() {
     const action = complete ? t('Complete my army') : t('Generate army list')
     const dp = size.detachmentPointsLimit
     const choices = detachments.filter(d => !ids.includes(d.id))
-    const used = getUsedDetachmentPoints(ids)
+    const used = getUsedDetachmentPoints(ids, dp)
     return <div id="column" className={'Chapter ' + styles.page}>
         <div className={builder.summary}>
             <div className={builder.factionName}>{getFactionLabel(faction.id, faction.name)}</div>
@@ -146,18 +146,19 @@ export default function Generator() {
                         onChange={event => {
                             const value = event.target.value
                             setLimit(value)
-                            if (value && used > battleSize(+value).detachmentPointsLimit) choose([])
+                            const nextDp = battleSize(+value).detachmentPointsLimit
+                            if (value && getUsedDetachmentPoints(ids, nextDp) > nextDp) choose([])
                         }}/>
                 </label>
                 <SelectField label={t('Models')} options={modelOptions} value={field} onChange={setField} disabled={busy}/>
                 {names(ids).map(d => <div key={d.id} className={styles.line}>
-                    <span>{d.name}<small>{d.detachmentPointsCost} DP</small></span>
+                    <span>{d.name}<small>{getDetachmentPoints(d.id, dp)} DP</small></span>
                     {!locked && <button onClick={() => choose(ids.filter(id => id !== d.id))} aria-label={t('Remove')}>×</button>}
                 </div>)}
                 {!locked && used < dp && <SelectField label={t('Detachments') + ' (' + used + ' / ' + dp + ' DP)'}
                     value={null} placeholder={ids.length ? t('Choose Detachments') : t('Any')} disabled={busy}
                     onChange={id => choose([...ids, id])}
-                    options={choices.map(d => ({...option(d.id, d.name + ' (' + d.detachmentPointsCost + ' DP)'),
+                    options={choices.map(d => ({...option(d.id, d.name + ' (' + getDetachmentPoints(d.id, dp) + ' DP)'),
                         disabled: !canCombine(ids, d.id, dp)}))}/>}
                 {!!dispositions.length && <SelectField label={t('Force Disposition')} value={disposition}
                     onChange={setDisposition} disabled={busy || !!base.forceDispositionId}

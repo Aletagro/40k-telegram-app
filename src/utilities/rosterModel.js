@@ -420,10 +420,13 @@ export const getConditionalKeywordIds = (datasheetId, unit) => {
 
 // --- Детачменты и Force Disposition ---
 
-export const getDetachmentPoints = (detachmentId) => find(dataBase.data.detachment, ['id', detachmentId])?.detachmentPointsCost || 0
-
-// Лимит DP зависит от размера игры
 export const getDetachmentPointsLimit = () => getBattleSize()?.detachmentPointsLimit || 0
+
+// Incursion (1000 points) discounts a 3 DP detachment, not the total cost of a combination.
+export const getDetachmentPoints = (detachmentId, limit = getDetachmentPointsLimit()) => {
+    const cost = find(dataBase.data.detachment, ['id', detachmentId])?.detachmentPointsCost || 0
+    return limit === 2 && cost === 3 ? 2 : cost
+}
 
 // Детачменты с одним и тем же уникальным ключевым словом (например, Battlesuit) нельзя брать вместе.
 // Возвращает {keyword, detachment} - ключевое слово и уже выбранный детачмент, который конфликтует с указанным
@@ -437,7 +440,8 @@ export const getDetachmentKeywordConflict = (detachmentId, ids = roster.detachme
     return null
 }
 
-export const getUsedDetachmentPoints = (ids = roster.detachmentIds) => sumBy(ids, getDetachmentPoints)
+export const getUsedDetachmentPoints = (ids = roster.detachmentIds, limit = getDetachmentPointsLimit()) =>
+    sumBy(ids, id => getDetachmentPoints(id, limit))
 
 // Доктрины, которые дают выбранные детачменты (объединение)
 export const getForceDispositionOptions = (ids = roster.detachmentIds) => {
