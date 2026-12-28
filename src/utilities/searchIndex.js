@@ -111,7 +111,7 @@ export function getSearchIndex(data) {
     }
     data.datasheet_datasheet_ability.forEach(link => {
         const ability = abilities[link.datasheetAbilityId]
-        if (['core', 'datasheet'].includes(ability?.abilityType)) {
+        if (['core', 'datasheet', 'faction'].includes(ability?.abilityType)) {
             unitItem('Datasheet Abilities', units[link.datasheetId], ability)
         }
     })

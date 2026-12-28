@@ -4,6 +4,7 @@ import {useLocation} from 'react-router-dom'
 // import Constants from '../Constants'
 // import {calc} from '../utilities/appState'
 import {replaceAsterisks, sortByName, removeDuplicates, getCompositions} from '../utilities/utils'
+import {RuleCard} from '../components/Rule'
 import Ability from '../components/Ability'
 import HeaderImage from '../components/HeaderImage'
 import Modal from '../components/Modal'
@@ -65,6 +66,7 @@ const Datasheet = () => {
     rangeWeapons = sortByName(removeDuplicates(rangeWeapons), 'weaponName')
     const abilitiesData = filter(dataBase.data.datasheet_datasheet_ability, ability => ability.datasheetId === unit.id)
     const abilities = map(abilitiesData, data => find(dataBase.data.datasheet_ability, ability => ability.id === data.datasheetAbilityId))
+    const factionAbilities = filter(abilities, ['abilityType', 'faction'])
     const coreAbilities = filter(abilities, ability => ability.abilityType === 'core')
     const datasheetAbilities = filter(abilities, ability => ability.abilityType === 'datasheet')
     const datasheetSubAbilities = map(datasheetAbilities, ability => filter(dataBase.data.datasheet_sub_ability, subAbility => subAbility.datasheetAbilityId === ability.id))
@@ -171,15 +173,24 @@ const Datasheet = () => {
         {map(datasheetSubAbilities[index], renderSubAbility)}
     </React.Fragment>
 
-    const renderCoreAbility = (ability) => <button
-        type='button'
-        onClick={handleOpenModal(ability.name, replaceAsterisks(ability.rules))}
-        key={ability.name}
-        ref={focusRef(ability)}
-        className={Styles.coreChip}
-    >
-        {ability.name}
-    </button>
+    const renderAbilityChip = ability => {
+        const faction = ability.abilityType === 'faction'
+        if (faction && !ability.armyRuleId && (!ability.rules || ability.rules === '-')) {
+            return <span key={ability.id} ref={focusRef(ability)} className={Styles.coreChip}>{ability.name}</span>
+        }
+        return <button
+            type='button'
+            onClick={faction && ability.armyRuleId ? () => {
+                const rules = filter(dataBase.data.rule_container_component, ['armyRuleId', ability.armyRuleId])
+                setModalData({visible: true, title: ability.name, children: <RuleCard rules={sortByName(rules, 'displayOrder')} />})
+            } : handleOpenModal(ability.name, replaceAsterisks(ability.rules))}
+            key={ability.id}
+            ref={focusRef(ability)}
+            className={Styles.coreChip}
+        >
+            {ability.name}
+        </button>
+    }
 
     const renderAdditionalAbility = (ability) => focusAbility(ability, <Ability key={ability.id} ability={ability} kind='rule' />)
 
@@ -292,10 +303,14 @@ const Datasheet = () => {
                 </>
                 : null
             }
+            {size(factionAbilities) ? <>
+                <SectionTitle>{t('Faction Abilities')}</SectionTitle>
+                <div className={Styles.coreChips}>{map(factionAbilities, renderAbilityChip)}</div>
+            </> : null}
             {size(coreAbilities)
                 ? <>
                     <SectionTitle>{t('Core Abilities')}</SectionTitle>
-                    <div className={Styles.coreChips}>{map(coreAbilities, renderCoreAbility)}</div>
+                    <div className={Styles.coreChips}>{map(coreAbilities, renderAbilityChip)}</div>
                 </>
                 : null
             }
